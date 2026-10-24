@@ -1,0 +1,356 @@
+@prefix dh:     <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# A data story (see app/stories.ttl): VTEK private-interest declarations (PINREG) joined with
+# public procurement contracts (CVP IS) and the company register (JAR). Every query is pinned to
+# contracts concluded between 2025-10-19 and 2026-10-19 — the window the procurement dataset held
+# when the story was written — so the figures in the text are what the tables show while that
+# window is in the dataset. The join is on the JAR code both pipelines mint into the legal-entity
+# IRI; no name matching between a company and a contract. Links in the text are relative to this
+# document (stories/politiku-imones-pirkimuose/).
+
+<> a dh:Item ;
+    dct:title "Politikų įmonės viešuosiuose pirkimuose"@lt, "Politicians' companies in public procurement"@en ;
+    dct:description "Keturių esamų ir buvusių Seimo narių deklaruotos įmonės per metus laimėjo 91 viešųjų pirkimų sutartį už 2,3 mln. Eur, o jų privačių interesų deklaracijose nurodyta, kad įmonės viešuosiuose pirkimuose nedalyvauja."@lt, "Companies declared by four current and former Seimas members won 91 public contracts worth €2.3M in a year, while their private-interest declarations state the companies take no part in procurement."@en ;
+    foaf:primaryTopic <#this> ;
+    rdf:_1 <#lede> ;
+    rdf:_2 <#pairs-intro> ;
+    rdf:_3 <#pairs-block> ;
+    rdf:_4 <#daivida-intro> ;
+    rdf:_5 <#daivida-block> ;
+    rdf:_6 <#silute-intro> ;
+    rdf:_7 <#contracts-block> ;
+    rdf:_8 <#jovaisa-intro> ;
+    rdf:_9 <#limits-intro> ;
+    rdf:_10 <#roles-block> ;
+    rdf:_11 <#method> .
+
+# dct:title, not (only) schema:headline: LDH labels resources from dct:title / rdfs:label /
+# skos:prefLabel etc. and the children listing renders this article — without a label
+# property it falls back to the URI fragment ("this").
+<#this> a schema:Article ;
+    dct:title "Politikų įmonės viešuosiuose pirkimuose"@lt, "Politicians' companies in public procurement"@en ;
+    dct:description "Keturių esamų ir buvusių Seimo narių deklaruotos įmonės per metus laimėjo 91 viešųjų pirkimų sutartį už 2,3 mln. Eur, o jų privačių interesų deklaracijose nurodyta, kad įmonės viešuosiuose pirkimuose nedalyvauja."@lt, "Companies declared by four current and former Seimas members won 91 public contracts worth €2.3M in a year, while their private-interest declarations state the companies take no part in procurement."@en ;
+    schema:headline "Politikų įmonės viešuosiuose pirkimuose"@lt ;
+    schema:datePublished "2026-10-25"^^xsd:date ;
+    schema:inLanguage "lt" .
+
+<#lede> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <p class="lede">Politikai privačių interesų deklaracijose nurodo įmones, kurių akcijas turi ar kurias valdo, ir pažymi, ar tos įmonės dalyvauja viešuosiuose pirkimuose. Sujungus VTEK <a href="../../interest-declarations/">privačių interesų deklaracijas</a> su <a href="../../procurement-contracts/">viešųjų pirkimų sutartimis</a> ir <a href="../../legal-entities/">Juridinių asmenų registru</a> matyti, kas iš tiesų vyksta: penkios deklaruotos įmonės per metus sudarė 91 sutartį su valstybės ir savivaldybių įstaigomis už 2,3 mln. Eur. Visose keturiose deklaracijose prie šių įmonių nurodyta: viešuosiuose pirkimuose nedalyvauja.</p>
+        <p>Kalbame apie <strong>sutartis, sudarytas nuo <a href="../../calendar/2025/10/19/">2025-10-19</a> iki <a href="../../calendar/2026/10/19/">2026-10-19</a></strong> (ne mažesnes kaip 10 tūkst. Eur, be pakeitimų), ir apie <strong>244 politikų deklaracijas</strong>, viešai skelbiamas PINREG sistemoje 2026 m. spalio mėn. Jose deklaruoti 865 ryšiai su juridiniais asmenimis; 38 politikai nurodė esantys 51 privačios įmonės akcininkai, savininkai, vadovai ar valdybos nariai. Penkios iš tų 51 įmonės yra viešųjų pirkimų tiekėjos.</p>
+        <p>Įmonė ir sutartis čia sujungtos ne pagal pavadinimą, o pagal juridinio asmens kodą, kurį nurodo ir deklaracija, ir pirkimų registras, todėl klaidingų sutapimų čia nėra. Tai, kad politiko įmonė parduoda valstybei, savaime nėra pažeidimas — įstatymas reikalauja tokį ryšį ir dalyvavimą pirkimuose deklaruoti, ir to politikas nusišalinti, kai sprendimas liečia jo įmonę. Ar deklaracijos atnaujintos ir ar kas nors nusišalino, iš šių duomenų nematyti — tai klausimai, ne atsakymai.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#pairs-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Keturi politikai, penkios įmonės</h2>
+        <p>Didžiausia dalis — <a href="../../persons/26483/">Vidmanto Kanopos</a>, 2020–2024 m. kadencijos Seimo nario, deklaruota Rokiškio mėsos perdirbimo įmonė <a href="../../legal-entities/173113092/">„Daivida“</a>: 83 sutartys už 1,89 mln. Eur. Dabartinio Seimo nario <a href="../../persons/65703/">Remigijaus Žemaitaičio</a> dvi Šilutės įmonės — <a href="../../legal-entities/303242691/">„Pamario starta“</a> ir <a href="../../legal-entities/300592131/">„Statyk pats“</a> — sudarė keturias sutartis už 224 tūkst. Eur. Buvusio Seimo nario <a href="../../persons/79173/">Eugenijaus Jovaišos</a> leidykla <a href="../../legal-entities/124341573/">„Elektroninės leidybos namai“</a> — dvi sutartis už 147 tūkst. Eur su Nacionaline švietimo agentūra. <a href="../../persons/47932/">Vytauto Gapšio</a> atvejis kitoks: jo deklaruota akcijų turėjimas valstybės valdomoje <a href="../../legal-entities/301844044/">„Ignitis grupėje“</a>, kurios dvi elektros tiekimo sutartys čia patenka formaliai (žr. apie metodo ribas žemiau).</p>
+        <p>Stulpelis „deklaruota“ — paties politiko atsakymas deklaracijoje į klausimą, ar juridinis asmuo dalyvauja viešuosiuose pirkimuose. Iš 596 deklaruotų ryšių su juridiniais asmenimis „taip“ pažymėta 24 kartus.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#pairs-block> a ldh:Object ;
+    rdf:value <#pairs> .
+
+<#pairs> a ldh:ResultSetChart ;
+    dct:title "Deklaruotos įmonės, laimėjusios viešųjų pirkimų sutarčių (2025-10-19 – 2026-10-19)"@lt, "Declared companies that won public contracts (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#pairs-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "politikas" ;
+    ldh:seriesVarName "imone" ;
+    ldh:seriesVarName "rysys" ;
+    ldh:seriesVarName "deklaruota" ;
+    ldh:seriesVarName "sutartys" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#pairs-query> a sp:Select ;
+    dct:title "Politikų deklaruotos privačios įmonės, laimėjusios viešųjų pirkimų sutarčių"@lt, "Private companies declared by politicians that won public contracts"@en ;
+    sp:text """PREFIX epo:   <http://data.europa.eu/a4g/ontology#>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX rov:   <http://www.w3.org/ns/regorg#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod: <http://linkeddata.lt/ns#>
+
+# Ownership and control ties (shareholder, owner, head, board) from PINREG declarations whose
+# legal entity is the contractor of a contract concluded in the window. Joined on the legal-entity
+# IRI both pipelines mint from the JAR code. Private-sector companies only (the JAR legal form's
+# sector). ?deklaruota is the declarant's own answer whether the entity takes part in procurement.
+SELECT ?politikas ?imone ?rysys ?deklaruota (COUNT(DISTINCT ?contract) AS ?sutartys) (SUM(?amount) AS ?suma_eur)
+WHERE
+{
+    GRAPH ?interestGraph
+    {
+        ?tie ltlod:interestOrganization ?org ;
+            org:member ?person ;
+            org:role ?role ;
+            ltlod:organizationName ?imone .
+        OPTIONAL { ?tie ltlod:inPublicProcurement ?flag }
+    }
+    FILTER(REPLACE(STR(?role), "^.*/interest-roles/([^/]+)/#this$", "$1") IN ("akcininkas",
+        "dalininkas", "savininkas", "vadovas", "vadovas-ar-jo-pavaduotojas", "valdybos-narys",
+        "kolegialaus-valdymo-organo-narys", "pirmininkas", "pirmininkas-ar-jo-pavaduotojas"))
+    GRAPH ?contractGraph
+    {
+        ?contract a epo:Contract ;
+            epo:bindsContractor ?contractor ;
+            epo:hasContractValue ?value ;
+            epo:hasContractConclusionDate ?date .
+        ?contractor epo:playedBy ?org .
+        ?value epo:hasAmountValue ?amount .
+    }
+    FILTER(?date >= "2025-10-19"^^xsd:date && ?date <= "2026-10-19"^^xsd:date)
+    GRAPH ?entityGraph { ?org rov:companyType ?form }
+    GRAPH ?formGraph { ?form skos:scopeNote "Privatus"@lt }
+    GRAPH ?personGraph { ?person foaf:name ?politikas }
+    GRAPH ?roleGraph { ?role skos:prefLabel ?rysys FILTER(LANG(?rysys) = "lt") }
+    BIND(IF(BOUND(?flag) && ?flag, "Taip", IF(BOUND(?flag), "Ne", "–")) AS ?deklaruota)
+}
+GROUP BY ?politikas ?imone ?rysys ?deklaruota
+ORDER BY DESC(?suma_eur)""" .
+
+<#daivida-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Rokiškio mėsa mokyklų valgyklose</h2>
+        <p><a href="../../persons/26483/">Vidmantas Kanopa</a> buvo išrinktas į <a href="../../organizations/lietuvos-respublikos-seimas/terms/9/">2020–2024 m. kadencijos</a> Seimą <a href="../../constituencies/9-50/">Sėlos rytinėje</a> apygardoje. Jo <a href="../../interest-declarations/2290619d-cc18-4428-81b4-6d4128b252f6/">privačių interesų deklaracijoje</a>, pateiktoje <a href="../../calendar/2021/01/31/">2021-01-31</a>, nurodyta, kad nuo 2010 m. jis yra <a href="../../admin-units/73/">Rokiškio rajone</a> registruotos įmonės <a href="../../legal-entities/173113092/">„Daivida“</a> <a href="../../taxonomies/interest-roles/akcininkas/">akcininkas</a>, o įmonė viešuosiuose pirkimuose nedalyvauja.</p>
+        <p>Per metus nuo 2025 m. spalio „Daivida“ sudarė 83 sutartis su 77 pirkėjais 34 savivaldybėse — daugiausia su mokyklomis, darželiais, globos namais ir ligoninėmis, kurios perka mėsą ir paukštieną valgykloms. Didžiausia — <a href="../../procurement-contracts/2007973412/">Marijampolės vaikų lopšelio-darželio</a> 302,5 tūkst. Eur sutartis (<a href="../../calendar/2026/01/15/">2026-01-15</a>), toliau — <a href="../../procurement-contracts/2008220861/">Lavoriškių gimnazija</a> Vilniaus rajone (197 tūkst. Eur). Rokiškio rajone — septyni pirkėjai, devynios sutartys, 144 tūkst. Eur; daugiausia pirkėjų Šiaulių mieste (devyni). Deklaracija pateikta 2021 m.; ar įmonė tuomet pirkimuose nedalyvavo, iš šio rinkinio — tik paskutinių 12 mėnesių sutarčių — pasakyti negalima. Nuo 2024 m. lapkričio V. Kanopa Seimo narys nebėra.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#daivida-block> a ldh:Object ;
+    rdf:value <#daivida> .
+
+<#daivida> a ldh:ResultSetChart ;
+    dct:title "„Daivida“ sutartys pagal pirkėjo savivaldybę (2025-10-19 – 2026-10-19)"@lt, "Daivida's contracts by the buyer's municipality (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#daivida-query> ;
+    ldh:chartType ac:BarChart ;
+    ldh:categoryVarName "savivaldybe" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#daivida-query> a sp:Select ;
+    dct:title "UAB „Daivida“ viešųjų pirkimų sutartys pagal pirkėjo registracijos savivaldybę"@lt, "Public contracts of UAB Daivida by the buyer's registered municipality"@en ;
+    sp:text """PREFIX cv:    <http://data.europa.eu/m8g/>
+PREFIX epo:   <http://data.europa.eu/a4g/ontology#>
+PREFIX locn:  <http://www.w3.org/ns/locn#>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+# The 15 municipalities whose institutions bought most from legal-entities/173113092/ (UAB
+# "Daivida") in the window; the municipality is the buyer's registered address in JAR (the
+# municipal-level admin unit of the address, counties left out).
+SELECT ?savivaldybe (COUNT(DISTINCT ?contract) AS ?sutartys) (SUM(?amount) AS ?suma_eur)
+WHERE
+{
+    {
+        SELECT DISTINCT ?contract ?buyer ?amount
+        WHERE
+        {
+            GRAPH ?contractGraph
+            {
+                ?contract a epo:Contract ;
+                    epo:bindsContractor ?contractor ;
+                    epo:bindsBuyer ?buyerRole ;
+                    epo:hasContractValue ?value ;
+                    epo:hasContractConclusionDate ?date .
+                ?contractor epo:playedBy ?org .
+                ?buyerRole epo:playedBy ?buyer .
+                ?value epo:hasAmountValue ?amount .
+            }
+            FILTER(STRENDS(STR(?org), "/legal-entities/173113092/#this"))
+            FILTER(?date >= "2025-10-19"^^xsd:date && ?date <= "2026-10-19"^^xsd:date)
+        }
+    }
+    GRAPH ?buyerGraph
+    {
+        ?buyer org:hasRegisteredSite ?site .
+        ?site org:siteAddress ?address .
+        ?address locn:adminUnit ?unit .
+    }
+    GRAPH ?unitGraph
+    {
+        ?unit skos:prefLabel ?savivaldybe ;
+            cv:level ?level .
+    }
+    FILTER(STRSTARTS(STR(?level), "http://publications.europa.eu/resource/authority/atu-type/LTU_") && !STRENDS(STR(?level), "LTU_APS"))
+}
+GROUP BY ?savivaldybe
+ORDER BY DESC(?suma_eur)
+LIMIT 15""" .
+
+<#silute-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Šilutė: deklaracija po sutarčių</h2>
+        <p><a href="../../persons/65703/">Remigijus Žemaitaitis</a> — Seimo narys nuo 2009 m., dabar išrinktas <a href="../../constituencies/10-41/">Kelmės–Šilalės</a> apygardoje. Jo naujausioje <a href="../../interest-declarations/a8f668fb-6fe4-49ff-b6c5-2cf0aa44a415/">deklaracijoje</a>, pateiktoje <a href="../../calendar/2026/03/25/">2026-03-25</a>, nurodyta, kad nuo 2023 m. jis yra dviejų Šilutės rajone registruotų įmonių — <a href="../../legal-entities/303242691/">„Pamario starta“</a> ir <a href="../../legal-entities/300592131/">„Statyk pats“</a> — akcininkas, ir kad viešuosiuose pirkimuose jos nedalyvauja.</p>
+        <p>Iki tos dienos „Pamario starta“ jau buvo sudariusi dvi sutartis: <a href="../../procurement-contracts/2007944233/">2026-01-08</a> — su Valstybinių miškų urėdija dėl automobilių remonto (70,8 tūkst. Eur), <a href="../../procurement-contracts/2008005727/">2026-02-25</a> — su Greitosios medicinos pagalbos tarnyba dėl jos automobilių remonto ir priežiūros Šilutėje (121 tūkst. Eur). Po deklaracijos, <a href="../../procurement-contracts/2008078097/">2026-04-22</a>, pridėta trečia — su Macikų socialinės globos namais (14,5 tūkst. Eur). „Statyk pats“ <a href="../../procurement-contracts/2007835902/">2025-10-21</a> pardavė statybinių ir ūkinių prekių Šilutės ligoninei už 17,5 tūkst. Eur. Lentelėje — visos keturių politikų įmonių sutartys, išskyrus „Daividos“.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#contracts-block> a ldh:Object ;
+    rdf:value <#contracts> .
+
+<#contracts> a ldh:ResultSetChart ;
+    dct:title "Sutartys, išskyrus „Daividos“ (2025-10-19 – 2026-10-19)"@lt, "Contracts other than Daivida's (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#contracts-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "politikas" ;
+    ldh:seriesVarName "imone" ;
+    ldh:seriesVarName "pirkejas" ;
+    ldh:seriesVarName "data" ;
+    ldh:seriesVarName "suma_eur" ;
+    ldh:seriesVarName "pirkimas" .
+
+<#contracts-query> a sp:Select ;
+    dct:title "Politikų deklaruotų įmonių viešųjų pirkimų sutartys, išskyrus UAB „Daivida“"@lt, "Public contracts of politicians' declared companies, except UAB Daivida"@en ;
+    sp:text """PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX epo:   <http://data.europa.eu/a4g/ontology#>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX rov:   <http://www.w3.org/ns/regorg#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod: <http://linkeddata.lt/ns#>
+
+# Each contract of the declared companies (the pairs query's ties), except Daivida's 83, with
+# the buyer's JAR legal name and the contract's subject.
+SELECT ?politikas ?imone ?pirkejas ?data ?suma_eur ?pirkimas
+WHERE
+{
+    GRAPH ?interestGraph
+    {
+        ?tie ltlod:interestOrganization ?org ;
+            org:member ?person ;
+            org:role ?role ;
+            ltlod:organizationName ?imone .
+    }
+    FILTER(REPLACE(STR(?role), "^.*/interest-roles/([^/]+)/#this$", "$1") IN ("akcininkas",
+        "dalininkas", "savininkas", "vadovas", "vadovas-ar-jo-pavaduotojas", "valdybos-narys",
+        "kolegialaus-valdymo-organo-narys", "pirmininkas", "pirmininkas-ar-jo-pavaduotojas"))
+    FILTER(!STRENDS(STR(?org), "/legal-entities/173113092/#this"))
+    GRAPH ?contractGraph
+    {
+        ?contract a epo:Contract ;
+            dct:title ?pirkimas ;
+            epo:bindsContractor ?contractor ;
+            epo:bindsBuyer ?buyerRole ;
+            epo:hasContractValue ?value ;
+            epo:hasContractConclusionDate ?data .
+        ?contractor epo:playedBy ?org .
+        ?buyerRole epo:playedBy ?buyer .
+        ?value epo:hasAmountValue ?suma_eur .
+    }
+    FILTER(?data >= "2025-10-19"^^xsd:date && ?data <= "2026-10-19"^^xsd:date)
+    GRAPH ?entityGraph { ?org rov:companyType ?form }
+    GRAPH ?formGraph { ?form skos:scopeNote "Privatus"@lt }
+    GRAPH ?buyerGraph { ?buyer rov:legalName ?pirkejas FILTER(LANG(?pirkejas) = "lt") }
+    GRAPH ?personGraph { ?person foaf:name ?politikas }
+}
+ORDER BY ?politikas DESC(?suma_eur)""" .
+
+<#jovaisa-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Buvęs Švietimo komiteto pirmininkas ir mokymo priemonės</h2>
+        <p><a href="../../persons/79173/">Eugenijus Jovaiša</a> Seime dirbo 2016–2024 m.; 2016–2020 m. jis vadovavo <a href="../../organizations/lietuvos-respublikos-seimas/org-units/40/">Švietimo ir mokslo komitetui</a>. Jo <a href="../../interest-declarations/a4bdbb1b-dbd1-40ab-a116-5b7ddfc1fb44/">deklaracijoje</a> (<a href="../../calendar/2024/07/30/">2024-07-30</a>) nurodyta, kad nuo 1998 m. jis yra leidyklos <a href="../../legal-entities/124341573/">„Elektroninės leidybos namai“</a> akcininkas, o įmonė viešuosiuose pirkimuose nedalyvauja. 2026 m. leidykla sudarė dvi sutartis su Nacionaline švietimo agentūra: <a href="../../procurement-contracts/2008028288/">kovo 17 d.</a> — dėl skaitmeninių priemonių 2–3 ir 6 metų vaikams (45 tūkst. Eur), <a href="../../procurement-contracts/2008236696/">rugsėjo 9 d.</a> — dėl 5–10 klasių mokymo priemonių turinio (102 tūkst. Eur). Abi sutartys sudarytos jau po kadencijos pabaigos, tad pareigos deklaruoti E. Jovaiša tuo metu nebeturėjo; klausimas lieka pirkėjui — agentūrai, kurios politiką tas komitetas formavo.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#limits-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Metodo ribos</h2>
+        <p><a href="../../persons/47932/">Vytautas Gapšys</a> (Seimo narys 2008–2016 ir 2020–2024 m.) <a href="../../interest-declarations/17abdeeb-d18c-4269-95ea-a0ba7b7aa531/">deklaravo</a> nuo 2022 m. rugpjūčio turintis <a href="../../legal-entities/301844044/">„Ignitis grupės“</a> akcijų — biržoje listinguojamos, valstybės valdomos bendrovės, kurios smulkiųjų akcininkų yra dešimtys tūkstančių. Dvi jos elektros tiekimo sutartys su darželiu ir gimnazija (42,7 tūkst. Eur) į lentelę patenka tik todėl, kad deklaracijoje akcininkas yra akcininkas: PINREG neskelbia, kokia akcijų dalis deklaruota. Toks ryšys įtakos pirkimui neduoda, ir tai riba, kurią reikia turėti omenyje skaitant visą lentelę — ji rodo deklaruotą ryšį, ne kontrolę.</p>
+        <p>Į istoriją įtraukti tik nuosavybės ir valdymo ryšiai privačiose įmonėse. Deklaracijos ir pirkimų sutartys susisieja kur kas plačiau: penki politikai yra Lietuvos šaulių sąjungos nariai, o ši per metus sudarė dvi sutartis už 6,8 mln. Eur; universitetai, kuriuose politikai dirba ar yra tarybų nariai, taip pat yra viešųjų pirkimų tiekėjai. Narystė visuomeninėje organizacijoje ar darbo vieta viešojoje įstaigoje — ne tas pats, kas įmonės akcijos, todėl lentelėje žemiau jie parodyti tik pagal ryšio rūšį, be pavardžių.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#roles-block> a ldh:Object ;
+    rdf:value <#roles> .
+
+<#roles> a ldh:ResultSetChart ;
+    dct:title "Deklaruoti ryšiai su viešųjų pirkimų tiekėjais pagal ryšio rūšį (2025-10-19 – 2026-10-19)"@lt, "Declared ties to public contractors by kind of tie (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#roles-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "rysio_rusis" ;
+    ldh:seriesVarName "politikai" ;
+    ldh:seriesVarName "juridiniai_asmenys" ;
+    ldh:seriesVarName "sutartys" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#roles-query> a sp:Select ;
+    dct:title "Politikų deklaruoti ryšiai su juridiniais asmenimis, laimėjusiais viešųjų pirkimų sutarčių, pagal ryšio rūšį"@lt, "Politicians' declared ties to legal entities that won public contracts, by kind of tie"@en ;
+    sp:text """PREFIX epo:   <http://data.europa.eu/a4g/ontology#>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod: <http://linkeddata.lt/ns#>
+
+# Every declared tie (ownership, board, membership, workplace, other) whose legal entity is a
+# contractor in the window, counted per kind of tie: how many politicians and entities, and the
+# entities' contracts. The contract sums are computed over distinct contracts per kind, so an
+# entity declared by several politicians is counted once.
+SELECT ?rysio_rusis ?politikai ?juridiniai_asmenys ?sutartys ?suma_eur
+WHERE
+{
+    {
+        SELECT ?role (COUNT(DISTINCT ?person) AS ?politikai) (COUNT(DISTINCT ?org) AS ?juridiniai_asmenys)
+        WHERE
+        {
+            GRAPH ?interestGraph
+            {
+                ?tie ltlod:interestOrganization ?org ;
+                    org:member ?person ;
+                    org:role ?role .
+            }
+            GRAPH ?contractGraph
+            {
+                ?contract a epo:Contract ;
+                    epo:bindsContractor ?contractor ;
+                    epo:hasContractConclusionDate ?date .
+                ?contractor epo:playedBy ?org .
+            }
+            FILTER(?date >= "2025-10-19"^^xsd:date && ?date <= "2026-10-19"^^xsd:date)
+        }
+        GROUP BY ?role
+    }
+    {
+        SELECT ?role (COUNT(?contract) AS ?sutartys) (SUM(?amount) AS ?suma_eur)
+        WHERE
+        {
+            {
+                SELECT DISTINCT ?role ?contract ?amount
+                WHERE
+                {
+                    GRAPH ?interestGraph
+                    {
+                        ?tie ltlod:interestOrganization ?org ;
+                            org:role ?role .
+                    }
+                    GRAPH ?contractGraph
+                    {
+                        ?contract a epo:Contract ;
+                            epo:bindsContractor ?contractor ;
+                            epo:hasContractValue ?value ;
+                            epo:hasContractConclusionDate ?date .
+                        ?contractor epo:playedBy ?org .
+                        ?value epo:hasAmountValue ?amount .
+                    }
+                    FILTER(?date >= "2025-10-19"^^xsd:date && ?date <= "2026-10-19"^^xsd:date)
+                }
+            }
+        }
+        GROUP BY ?role
+    }
+    GRAPH ?roleGraph { ?role skos:prefLabel ?rysio_rusis FILTER(LANG(?rysio_rusis) = "lt") }
+}
+ORDER BY DESC(?suma_eur)""" .
+
+<#method> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Apie duomenis</h2>
+        <p>Šaltiniai: VTEK PINREG <a href="../../interest-declarations/">privačių interesų deklaracijos</a> (viešos, naujausios kiekvieno deklaruojančiojo versijos, surinktos 2026-10-21; skelbiami tik paties deklaruojančiojo ryšiai — sutuoktinių ir artimųjų duomenų čia nėra), Viešųjų pirkimų tarnybos CVP IS <a href="../../procurement-contracts/">sutartys</a> (sudarytos per 12 mėnesių iki 2026-10-19, nuo 10 tūkst. Eur, be sutarčių pakeitimų) ir <a href="../../legal-entities/">Juridinių asmenų registras</a> (teisinė forma, registracijos adresas). Įmonė sujungta su sutartimi pagal juridinio asmens kodą; privačios įmonės atskirtos pagal <a href="../../taxonomies/legal-forms/">teisinės formos</a> sektorių. Politikas su deklaracija sujungtas pagal vardą, pavardę ir deklaracijos dieną eitas pareigas (<a href="../../taxonomies/match-methods/name-and-office/">name-and-office</a> metodas — visų keturių); šių susiejimų tikslumas matuojamas atsitiktine imtimi, žr. projekto dokumentaciją.</p>
+        <p>Lentelės — gyvos SPARQL užklausos, pririštos prie 2025-10-19 – 2026-10-19 sudarytų sutarčių; pirkimų rinkinys atnaujinamas kaip 12 mėnesių langas, todėl senstant jam šios sutartys iš jo išnyks, o deklaracijos keisis, kai politikai jas atnaujins. Kadencijų, komitetų ir apygardų duomenys — Seimo (apps.lrs.lt). Visas užklausas galite vykdyti ir keisti <a href="../../sparql">SPARQL</a> sąsajoje.</p>
+    </div>"""^^rdf:XMLLiteral .

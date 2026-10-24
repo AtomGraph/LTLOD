@@ -473,6 +473,9 @@ Daugiau klausimų, į kuriuos duomenys jau atsako (visi su užklausomis ir pilna
 
 Turto deklaracijų pjūviai pagal partiją, kadencijos pokyčius, turtą užsienyje ir dalyvavimą
 balsavimuose — duomenų istorijoje „Seimo turtas 2024“ (`app/stories/seimo-turtas-2024.ttl`).
+Politikų deklaruotos įmonės, laimėjusios viešųjų pirkimų sutarčių — kas, kam ir kada, su deklaracijų
+datomis — istorijoje „Politikų įmonės viešuosiuose pirkimuose“
+(`app/stories/politiku-imones-pirkimuose.ttl`); naujausią istoriją pristato pradinio puslapio hero blokas.
 
 ## Ateities darbai
 

@@ -10,21 +10,24 @@
     dct:title "Lietuvos susietieji atvirieji duomenys"@lt, "Lithuanian Linked Open Data"@en ;
     dct:description "Oficialių Lietuvos registrų duomenys vienoje vietoje: administraciniai vienetai, Seimo nariai, juridiniai asmenys, klasifikatoriai."@lt, "Data from official Lithuanian registers in one place: administrative units, members of the Seimas, legal entities, classifications."@en ;
     rdf:_1 <#intro> ;
-    rdf:_2 <#counties-intro> ;
-    rdf:_3 <#counties-block> ;
-    rdf:_4 <#counties-map-block> ;
-    rdf:_5 <#chart-factions-intro> ;
-    rdf:_6 <#chart-factions-block> ;
-    rdf:_7 <#timeline-parties-intro> ;
-    rdf:_8 <#timeline-parties-block> ;
-    rdf:_9 <#parties-intro> ;
-    rdf:_10 <#parties-block> ;
-    rdf:_11 <#table-chairs-intro> ;
-    rdf:_12 <#table-chairs-block> ;
-    rdf:_13 <#sittings-intro> ;
-    rdf:_14 <#sittings-block> ;
-    rdf:_15 <#browse-intro> ;
-    rdf:_16 <#select-children> .
+    rdf:_2 <#story-hero> ;
+    rdf:_3 <#counties-intro> ;
+    rdf:_4 <#counties-block> ;
+    rdf:_5 <#counties-map-block> ;
+    rdf:_6 <#chart-factions-intro> ;
+    rdf:_7 <#chart-factions-block> ;
+    rdf:_8 <#timeline-parties-intro> ;
+    rdf:_9 <#timeline-parties-block> ;
+    rdf:_10 <#interests-intro> ;
+    rdf:_11 <#interests-block> ;
+    rdf:_12 <#parties-intro> ;
+    rdf:_13 <#parties-block> ;
+    rdf:_14 <#table-chairs-intro> ;
+    rdf:_15 <#table-chairs-block> ;
+    rdf:_16 <#sittings-intro> ;
+    rdf:_17 <#sittings-block> ;
+    rdf:_18 <#browse-intro> ;
+    rdf:_19 <#select-children> .
 
 # rdf:_1 — mission intro (title/description already render above)
 
@@ -34,7 +37,21 @@
         <p>Žemiau — keli pjūviai iš duomenų: apskritys žemėlapyje, Seimo frakcijos, partijos, komitetų pirmininkai ir naujausi plenariniai posėdžiai. Visi duomenų rinkiniai — puslapio apačioje.</p>
     </div>"""^^rdf:XMLLiteral .
 
-# rdf:_2 / rdf:_3 — top-level administrative units (counties) as a grid of coats of arms
+# rdf:_2 — the data-story hero: promotes the latest story (hand-written: the headline, a one-line
+# finding and the link; swap it when a new story lands). It reuses LDH's own hero styling —
+# .ldh-hero (aurora wash, themed) with .eyebrow and .lede inside it — which the platform's CSS
+# defines but no stock template emits, so the block fits every theme without CSS of its own.
+# The padding is tightened inline: the stock hero is sized for a page title, this is a teaser.
+
+<#story-hero> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml" class="ldh-hero" style="padding: var(--sp-6) var(--sp-6)">
+        <p class="eyebrow">Duomenų istorija</p>
+        <h2 style="margin: var(--sp-2) 0 var(--sp-3)"><a href="stories/politiku-imones-pirkimuose/">Politikų įmonės viešuosiuose pirkimuose</a></h2>
+        <p class="lede">Keturių esamų ir buvusių Seimo narių deklaruotos įmonės per metus sudarė 91 viešųjų pirkimų sutartį už 2,3 mln. Eur. Deklaracijose prie visų penkių įmonių pažymėta: pirkimuose nedalyvauja.</p>
+        <p style="margin-top: var(--sp-4)"><a class="ac-btn ap-solid" href="stories/politiku-imones-pirkimuose/">Skaityti istoriją</a> <a href="stories/seimo-turtas-2024/" style="margin-left: var(--sp-4)">Seimo turtas 2024</a> <a href="stories/" style="margin-left: var(--sp-4)">Visos istorijos</a></p>
+    </div>"""^^rdf:XMLLiteral .
+
+# rdf:_3 / rdf:_4 — top-level administrative units (counties) as a grid of coats of arms
 
 <#counties-intro> a ldh:XHTML ;
     rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
@@ -75,7 +92,7 @@ WHERE
 }
 ORDER BY ?label""" .
 
-# rdf:_4 — the same counties as a map. Admin units carry WGS84 geo:lat/geo:long
+# rdf:_5 — the same counties as a map. Admin units carry WGS84 geo:lat/geo:long
 # (AR-spatial *-geo.trig, merged on load); ac:MapMode plots each apskritis as a
 # marker over OpenStreetMap. Reuses <#counties-query> — LDH DESCRIBEs each ?unit
 # and reads its coordinates.
@@ -89,7 +106,7 @@ ORDER BY ?label""" .
     ac:mode ac:MapMode ;
     ldh:showWhenEmpty false .
 
-# rdf:_5 / rdf:_6 — faction sizes bar chart
+# rdf:_6 / rdf:_7 — faction sizes bar chart
 
 <#chart-factions-intro> a ldh:XHTML ;
     rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
@@ -136,7 +153,7 @@ WHERE
 GROUP BY ?faction
 ORDER BY DESC(?members)""" .
 
-# rdf:_7 / rdf:_8 — which parties sat in which Seimas: a Timeline row per party, a bar
+# rdf:_8 / rdf:_9 — which parties sat in which Seimas: a Timeline row per party, a bar
 # per term in which it got at least 5 members elected (persons x parties x terms)
 
 <#timeline-parties-intro> a ldh:XHTML ;
@@ -198,7 +215,78 @@ WHERE
 }
 ORDER BY ?start ?party""" .
 
-# rdf:_9 / rdf:_10 — parties that nominated Seimas members (clickable list)
+# rdf:_10 / rdf:_11 — the investigative lead: politicians' declared companies that won public
+# contracts (PINREG x CVP IS x JAR), the same pinned query as the data story's first table
+# (app/stories/politiku-imones-pirkimuose.ttl); the intro links to the story
+
+<#interests-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h3>Politikų įmonės viešuosiuose pirkimuose</h3>
+        <p>Privačių interesų deklaracijose politikai nurodo savo įmones ir pažymi, ar jos dalyvauja viešuosiuose pirkimuose. Sujungus deklaracijas su pirkimų sutartimis pagal įmonės kodą: penkios keturių esamų ir buvusių Seimo narių deklaruotos įmonės nuo 2025 m. spalio iki 2026 m. spalio sudarė 91 sutartį su valstybės ir savivaldybių įstaigomis už 2,3 mln. Eur — ir prie visų penkių deklaracijose pažymėta „nedalyvauja“. Kas, kam ir kada — <a href="stories/politiku-imones-pirkimuose/">istorijoje</a>.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#interests-block> a ldh:Object ;
+    rdf:value <#interests> .
+
+<#interests> a ldh:ResultSetChart ;
+    dct:title "Politikų deklaruotos įmonės, laimėjusios viešųjų pirkimų sutarčių (2025-10-19 – 2026-10-19)"@lt, "Politicians' declared companies that won public contracts (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#interests-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "politikas" ;
+    ldh:seriesVarName "imone" ;
+    ldh:seriesVarName "rysys" ;
+    ldh:seriesVarName "deklaruota" ;
+    ldh:seriesVarName "sutartys" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#interests-query> a sp:Select ;
+    dct:title "Politikų deklaruotos privačios įmonės, laimėjusios viešųjų pirkimų sutarčių"@lt, "Private companies declared by politicians that won public contracts"@en ;
+    sp:text """PREFIX epo:   <http://data.europa.eu/a4g/ontology#>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX org:   <http://www.w3.org/ns/org#>
+PREFIX rov:   <http://www.w3.org/ns/regorg#>
+PREFIX skos:  <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod: <http://linkeddata.lt/ns#>
+
+# Ownership and control ties (shareholder, owner, head, board) from PINREG declarations whose
+# legal entity is the contractor of a contract concluded in the window. Joined on the legal-entity
+# IRI both pipelines mint from the JAR code. Private-sector companies only (the JAR legal form's
+# sector). ?deklaruota is the declarant's own answer whether the entity takes part in procurement.
+SELECT ?politikas ?imone ?rysys ?deklaruota (COUNT(DISTINCT ?contract) AS ?sutartys) (SUM(?amount) AS ?suma_eur)
+WHERE
+{
+    GRAPH ?interestGraph
+    {
+        ?tie ltlod:interestOrganization ?org ;
+            org:member ?person ;
+            org:role ?role ;
+            ltlod:organizationName ?imone .
+        OPTIONAL { ?tie ltlod:inPublicProcurement ?flag }
+    }
+    FILTER(REPLACE(STR(?role), "^.*/interest-roles/([^/]+)/#this$", "$1") IN ("akcininkas",
+        "dalininkas", "savininkas", "vadovas", "vadovas-ar-jo-pavaduotojas", "valdybos-narys",
+        "kolegialaus-valdymo-organo-narys", "pirmininkas", "pirmininkas-ar-jo-pavaduotojas"))
+    GRAPH ?contractGraph
+    {
+        ?contract a epo:Contract ;
+            epo:bindsContractor ?contractor ;
+            epo:hasContractValue ?value ;
+            epo:hasContractConclusionDate ?date .
+        ?contractor epo:playedBy ?org .
+        ?value epo:hasAmountValue ?amount .
+    }
+    FILTER(?date >= "2025-10-19"^^xsd:date && ?date <= "2026-10-19"^^xsd:date)
+    GRAPH ?entityGraph { ?org rov:companyType ?form }
+    GRAPH ?formGraph { ?form skos:scopeNote "Privatus"@lt }
+    GRAPH ?personGraph { ?person foaf:name ?politikas }
+    GRAPH ?roleGraph { ?role skos:prefLabel ?rysys FILTER(LANG(?rysys) = "lt") }
+    BIND(IF(BOUND(?flag) && ?flag, "Taip", IF(BOUND(?flag), "Ne", "–")) AS ?deklaruota)
+}
+GROUP BY ?politikas ?imone ?rysys ?deklaruota
+ORDER BY DESC(?suma_eur)""" .
+
+# rdf:_12 / rdf:_13 — parties that nominated Seimas members (clickable list)
 
 <#parties-intro> a ldh:XHTML ;
     rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
@@ -232,7 +320,7 @@ WHERE
 }
 ORDER BY ?label""" .
 
-# rdf:_11 / rdf:_12 — committee chairs (single entity type: the chair persons)
+# rdf:_14 / rdf:_15 — committee chairs (single entity type: the chair persons)
 
 <#table-chairs-intro> a ldh:XHTML ;
     rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
@@ -278,7 +366,7 @@ WHERE
 }
 ORDER BY ?person""" .
 
-# rdf:_13 / rdf:_14 — plenary sittings of the ongoing session (the one without an
+# rdf:_16 / rdf:_17 — plenary sittings of the ongoing session (the one without an
 # end date), latest first; each links on to its protocol and stenogram
 
 <#sittings-intro> a ldh:XHTML ;
@@ -319,7 +407,7 @@ WHERE
 }
 ORDER BY DESC(?date) DESC(?sitting)""" .
 
-# rdf:_15 — browse prompt, then rdf:_16 — the container listing (LAST)
+# rdf:_18 — browse prompt, then rdf:_19 — the container listing (LAST)
 
 <#browse-intro> a ldh:XHTML ;
     rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
