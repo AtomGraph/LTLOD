@@ -445,7 +445,9 @@ since the rows differ in the image cell.
   (votes/bills, the full JAR, contracts, Sodra) render empty tables where those are not loaded;
   every link in the text is checked to resolve before merging. The frontpage promotes the latest
   story in a hand-written hero block (`<#story-hero>` in `app/root.ttl`, LDH's own `.ldh-hero` /
-  `.eyebrow` / `.lede` classes, which the platform CSS themes but no stock template emits) — swap
+  `.eyebrow` / `.lede` classes, which the platform CSS themes but no stock template emits; a button
+  is the full stock class set `ac-btn in-primary ap-solid sz-md` — the intent and size classes carry
+  the fill and padding, so `ac-btn ap-solid` alone renders as plain text) — swap
   its headline, finding and link when a new story lands, and keep the story's lead table as a
   frontpage block only while it is the lead.
 - **Vocabulary cascade**: W3C specs first → domain-specific third-party vocabs
