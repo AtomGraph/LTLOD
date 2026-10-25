@@ -48,7 +48,8 @@
         <p class="eyebrow">Duomenų istorija</p>
         <h2 style="margin: var(--sp-2) 0 var(--sp-3)"><a href="stories/politiku-imones-pirkimuose/">Politikų įmonės viešuosiuose pirkimuose</a></h2>
         <p class="lede">Keturių esamų ir buvusių Seimo narių deklaruotos įmonės per metus sudarė 91 viešųjų pirkimų sutartį už 2,3 mln. Eur. Deklaracijose prie visų penkių įmonių pažymėta: pirkimuose nedalyvauja.</p>
-        <p style="margin-top: var(--sp-4)"><a class="ac-btn ap-solid" href="stories/politiku-imones-pirkimuose/">Skaityti istoriją</a> <a href="stories/seimo-turtas-2024/" style="margin-left: var(--sp-4)">Seimo turtas 2024</a> <a href="stories/" style="margin-left: var(--sp-4)">Visos istorijos</a></p>
+        <p style="margin-top: var(--sp-4)"><a class="ac-btn ap-solid" href="stories/politiku-imones-pirkimuose/">Skaityti istoriją</a> <a href="stories/" style="margin-left: var(--sp-4)">Visos istorijos</a></p>
+        <p style="margin-top: var(--sp-3)">Taip pat: <a href="stories/lobistai-ir-balsavimai/">Lobistai ir balsavimai</a> · <a href="stories/milijonai-imonems-be-darbuotoju/">Milijonai įmonėms be darbuotojų</a> · <a href="stories/rinkimu-remejai-pirkimuose/">2008-ųjų rinkimų rėmėjai šiandienos pirkimuose</a> · <a href="stories/seimo-turtas-2024/">Seimo turtas 2024</a></p>
     </div>"""^^rdf:XMLLiteral .
 
 # rdf:_3 / rdf:_4 — top-level administrative units (counties) as a grid of coats of arms

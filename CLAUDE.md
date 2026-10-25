@@ -440,6 +440,9 @@ since the rows differ in the image cell.
 - **Data stories** (`app/stories/{slug}.ttl`, one `schema:Article` document each, listed by `stories/`):
   XHTML text with `ldh:ResultSetChart`s whose queries are **pinned** to the period the text describes
   (a reporting year, a term, a contract-date window), so the figures quoted stay true after reloads;
+  a source that cannot be pinned (Sodra's `employment/` holds only each employer's latest month, replaced
+  on every harvest) is named with its month in the text instead. Stories over opt-in bulk datasets
+  (votes/bills, the full JAR, contracts, Sodra) render empty tables where those are not loaded;
   every link in the text is checked to resolve before merging. The frontpage promotes the latest
   story in a hand-written hero block (`<#story-hero>` in `app/root.ttl`, LDH's own `.ldh-hero` /
   `.eyebrow` / `.lede` classes, which the platform CSS themes but no stock template emits) — swap
