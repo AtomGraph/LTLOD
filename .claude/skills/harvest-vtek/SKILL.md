@@ -137,5 +137,10 @@ What to do when something doesn't match:
   `UNLISTED` stubs while declarations cite them.
 - Update the counts in CLAUDE.md's Verification section. If PINREG is now complete,
   remove the "partial" notes from CLAUDE.md, README.md and `docs/sources/vtek.md`.
-- Commit `datasets/current/vtek/` (plus any alias or taxonomy rows) on a branch, but
-  never the `data/*.json` harvests.
+- Commit only alias or taxonomy rows, on a branch - never the `data/*.json` harvests, and
+  `datasets/current/` is not in git: the upload below ships the harvest, and the
+  `refresh-data` workflow rebuilds and publishes the domain from it.
+- Upload the harvest for the unattended refresh: `make/harvest-inputs.sh upload vtek`. It
+  replaces the `vtek` asset on the `harvest-inputs` GitHub release (public, like the data
+  built from it), so the `refresh-data` workflow rebuilds this domain on its Sunday
+  run from now on, against the current persons/ and registers. Ask before the first upload.
