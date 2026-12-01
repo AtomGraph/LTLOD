@@ -8,13 +8,17 @@
 #        target = <domain> or <domain>:<make goal>, e.g. seimas:bills
 #        <release dir> = where `make/data-release.sh fetch` put the previous release (empty on the
 #        very first run); manifest.next.tsv is written there for the publish step
-# Env:   BASE, JENA_HOME (5.6.0), DRIFT_PCT (default 10)
+# Env:   BASE, JENA_HOME (5.6.0), DRIFT_PCT (default 10), DRIFT_MIN (default 10),
+#        RETRY_PAUSE (seconds, default 300; 0 = no second attempt)
 #
 # Guards, per target:
 #   1. the domain's own make (fetch -> normalize -> graphify -> validate + SHACL) succeeds;
-#   2. drift: no output file disappears, and none loses more than DRIFT_PCT % of its graphs
-#      against the previous release's manifest - so a truncated or half-failed source fetch
-#      never replaces good data.
+#   2. drift: no output file disappears, and none loses more than DRIFT_PCT % AND at least
+#      DRIFT_MIN of its graphs against the previous release's manifest - so a truncated or
+#      half-failed source fetch never replaces good data, while a five-concept taxonomy losing
+#      one concept is not mistaken for one.
+# Failed targets get a second attempt after RETRY_PAUSE, at the end of the run (in their
+# original order): most failures are a source's short outage.
 # A file whose only change is the per-run dct:created stamp (or arq's quad order) is put back as
 # the previous release had it, so a run without real changes publishes nothing.
 # Exit: 0 all passed, 2 some targets failed (the passing ones are kept), 1 usage.
@@ -24,6 +28,8 @@ set -uo pipefail
 : "${BASE:?BASE not set}" "${JENA_HOME:?JENA_HOME not set}"
 RELEASE_DIR="${1:?usage: refresh.sh <release dir> <target>...}"; shift
 DRIFT_PCT="${DRIFT_PCT:-10}"
+DRIFT_MIN="${DRIFT_MIN:-10}"
+RETRY_PAUSE="${RETRY_PAUSE:-300}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 # shellcheck source=../../make/data-lib.sh
@@ -68,8 +74,9 @@ check_target() {
         fi
         IFS=$'\t' read -r g q c < <(file_stats "$f") || { echo "  ERROR: cannot read $f"; rc=1; continue; }
         old_g="$(manifest_get "$PREV" "$f" 2)"; old_c="$(manifest_get "$PREV" "$f" 4)"
-        if [ -n "$old_g" ] && [ $((g * 100)) -lt $((old_g * (100 - DRIFT_PCT))) ]; then
-            echo "  DRIFT: $f $old_g -> $g graphs (more than ${DRIFT_PCT}% lost)"; rc=1; continue
+        if [ -n "$old_g" ] && [ $((g * 100)) -lt $((old_g * (100 - DRIFT_PCT))) ] \
+           && [ $((old_g - g)) -ge "$DRIFT_MIN" ]; then
+            echo "  DRIFT: $f $old_g -> $g graphs (more than ${DRIFT_PCT}% and ${DRIFT_MIN}+ lost)"; rc=1; continue
         fi
         if [ "$c" = "$old_c" ]; then
             echo "  $f: $g graphs, unchanged"
@@ -98,10 +105,11 @@ apply_decisions() {
   echo "Previous release: $(cat "$RELEASE_DIR/TAG" 2>/dev/null || echo none)"; echo
   echo "| target | result | files changed | minutes |"; echo "|---|---|---:|---:|"; } >> "$SUMMARY"
 
-for target in "$@"; do
+run_target() { # <target> <label> -> 0 when it passed (kept), 1 when rolled back
+    local target="$1" label="$2" domain goal start before rc=0
     domain="${target%%:*}"
     goal="all"; [ "$target" != "$domain" ] && goal="${target#*:}"
-    echo "::group::$target"
+    echo "::group::$label"
     start=$(date +%s); before=$real_changes
     touch "$TMP/marker"; sleep 1
     if make -C "etl/$domain" "$goal" BASE="$BASE" && check_target; then
@@ -110,11 +118,27 @@ for target in "$@"; do
     else
         for f in $(touched_files); do restore "$f"; done
         result="FAILED, previous data kept"
-        failed+=("$target")
-        echo "::error title=refresh $target::$target failed - its previous data is kept"
+        rc=1
     fi
     echo "::endgroup::"
-    echo "| $target | $result | $((real_changes - before)) | $(( ($(date +%s) - start + 59) / 60 )) |" >> "$SUMMARY"
+    echo "| $label | $result | $((real_changes - before)) | $(( ($(date +%s) - start + 59) / 60 )) |" >> "$SUMMARY"
+    return $rc
+}
+
+for target in "$@"; do
+    run_target "$target" "$target" || failed+=("$target")
+done
+
+if [ "${#failed[@]}" -gt 0 ] && [ "$RETRY_PAUSE" -gt 0 ]; then
+    echo "Retrying ${failed[*]} in ${RETRY_PAUSE}s"
+    sleep "$RETRY_PAUSE"
+    retry=("${failed[@]}"); failed=()
+    for target in "${retry[@]}"; do
+        run_target "$target" "$target (2nd attempt)" || failed+=("$target")
+    done
+fi
+for target in ${failed[@]+"${failed[@]}"}; do
+    echo "::error title=refresh $target::$target failed - its previous data is kept"
 done
 
 { echo; echo "Files with real changes: $real_changes"

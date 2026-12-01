@@ -125,8 +125,9 @@ make -C etl/audit score        # precision per link type and method, Wilson 95 %
 # hash; newest 7 kept, "latest" = current). Unattended refresh (.github/workflows/refresh-data.yml):
 # nightly the Seimas/officials core, Sundays + the registers and person matchers, the 3rd of the
 # month public-spending + Sodra. Per target (.github/scripts/refresh.sh): the domain's make
-# (validate + SHACL) must pass and no file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled
-# back to the previous release; a file whose only change is dct:created/quad order is put back as it
+# (validate + SHACL) must pass and no file may lose > 10 % and >= 10 of its graphs (DRIFT_PCT/
+# DRIFT_MIN), else it is rolled
+# back to the previous release (a failed target gets a 2nd attempt after 5 min, RETRY_PAUSE); a file whose only change is dct:created/quad order is put back as it
 # was, and a run with no real change publishes nothing. Deployments pull the release.
 make/data-release.sh fetch     # unpack the latest data release into datasets/current/ (~40 s,
                                # ~110 MB; gh CLI) - before queries/run.sh, make load, the audit…
