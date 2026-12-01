@@ -122,6 +122,16 @@ sudo make/install-update-timer.sh     # hourly: make/update-data.sh
 systemctl start ltlod-update-data     # update now; log: journalctl -u ltlod-update-data
 ```
 
+To run it by hand over ssh without the timer, detach it fully — with stdin still on the ssh
+channel, ssh waits for the whole update before returning:
+
+```shell
+ssh <server> 'cd <checkout> && nohup make/update-data.sh > update-data.log 2>&1 < /dev/null & echo started'
+```
+
+First run on prod (2026-12-01): ~35M quads loaded in ~10 min beside the live store; fuseki was
+down ~12 s for the swap.
+
 `make/update-data.sh` downloads a newer release, builds a new end-user store beside the live one
 (the release + the live store's LinkedDataHub-written documents, i.e. the graphs with
 `acl:owner`), swaps it in (fuseki is down ~1 min; the admin store with it), restarts the Varnish
