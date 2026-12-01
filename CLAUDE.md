@@ -132,6 +132,12 @@ make/data-release.sh fetch     # unpack the latest data release into datasets/cu
                                # ~110 MB; gh CLI) - before queries/run.sh, make load, the audit…
 make/data-release.sh publish   # publish datasets/current/ as a new release (by hand: only when
                                # every domain is present locally - a missing file is dropped)
+make/update-data.sh            # ON THE SERVER (timer: sudo make/install-update-timer.sh, hourly):
+                               # newer data release -> download, build a NEW end-user TDB2 store beside
+                               # the live one (release TriG + the live store's acl:owner graphs = the
+                               # LDH-written docs: root, containers, UI edits; the ETL never emits
+                               # acl:owner), swap (~1 min down), health check, swap back on failure.
+                               # Loaded tag in fuseki/end-user.release; previous store end-user.prev
 make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
                                # inputs on the fixed `harvest-inputs` release so CI rebuilds them
 

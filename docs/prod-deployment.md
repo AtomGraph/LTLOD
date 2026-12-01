@@ -111,6 +111,27 @@ Use when starting a deployment, or resetting it to the current datasets. This al
    "Verification" and spot-check pages in a browser (a calendar month, an entity
    page, a legal entity's cross-views).
 
+## C. Data updates (automatic)
+
+The data is not deployed by hand: the `refresh-data` workflow publishes each rebuild as a GitHub
+data release, and the server pulls it. Install the timer once, as root, in the deployment's
+checkout:
+
+```shell
+sudo make/install-update-timer.sh     # hourly: make/update-data.sh
+systemctl start ltlod-update-data     # update now; log: journalctl -u ltlod-update-data
+```
+
+`make/update-data.sh` downloads a newer release, builds a new end-user store beside the live one
+(the release + the live store's LinkedDataHub-written documents, i.e. the graphs with
+`acl:owner`), swaps it in (fuseki is down ~1 min; the admin store with it), restarts the Varnish
+caches and checks the result, swapping the previous store back if the check fails. It needs
+docker compose, curl and flock on the server, nothing else. The previous store stays in
+`fuseki/end-user.prev` until the next update — a manual rollback is the same two renames with
+fuseki stopped. Disk: two end-user stores plus the downloaded release at peak. A clean-slate
+rebuild (B) no longer needs `make remote-load`: after `make install`, run
+`make/update-data.sh --force`.
+
 ## Notes / gotchas (generic)
 
 - **Committed SEF**: the server never runs `make sef`; the workstation builds and
