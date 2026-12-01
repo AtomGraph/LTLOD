@@ -37,10 +37,11 @@ Two procedures:
 
 ## Prerequisites (both procedures)
 
-- The datasets are built under `datasets/current/` — the committed set plus whatever
-  opt-in bulk should be live (`make -C etl …`; see CLAUDE.md "Commands"). `make
-  remote-load` rsyncs **exactly the local file set** (`--delete`), so an incomplete
-  local build ships an incomplete dataset.
+- The datasets are under `datasets/current/` — not in git: `make/data-release.sh fetch`
+  unpacks the latest data release (every domain, as the scheduled refresh built it), or
+  `make -C etl …` builds them (see CLAUDE.md "Commands"). `make remote-load` rsyncs
+  **exactly the local file set** (`--delete`), so an incomplete local set ships an
+  incomplete dataset.
 - The image pin and the committed SEF are current: after any `files/*.xsl` edit or pin
   bump, `make sef` and commit `files/client.xsl.sef.json`.
 - The change is on the branch the server pulls (merge first).

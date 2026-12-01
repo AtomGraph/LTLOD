@@ -40,8 +40,8 @@ queries/run.sh queries/some-query.rq --results=csv   # pass extra tdb2.tdbquery 
 BASE=https://linkeddata.lt/ queries/run.sh q.rq       # override base (default: prod)
 ```
 
-It rebuilds the store **every call** (~20 s for the committed data, minutes with the bulk
-datasets). **For many queries, build the store once and reuse it:**
+It rebuilds the store **every call** (~20 s for the small domains, minutes with the bulk
+ones). **For many queries, build the store once and reuse it:**
 
 ```shell
 J=/Users/martynas/WebRoot/apache-jena-5.6.0        # 5.6.0 or 6.x both query fine
@@ -55,12 +55,12 @@ Load only the domains a query touches to save time (e.g. `datasets/current/procu
 datasets/current/insolvency/*.trig datasets/current/legal-entities/*.trig` for a
 procurement×insolvency join — plus the taxonomies if the query resolves a `skos:prefLabel`).
 
-**Datasets must be present.** Committed `.trig` are in the repo; the bulk ones (the full JAR
-`legal-entities/entities.trig`, `procurement`, `seimas/votes`, `eu-funds`, `public-spending`,
-`taxes/taxpayers`, …) are **gitignored** and built with `make -C etl <domain>` (see CLAUDE.md
-Commands). A query that joins a missing bulk domain returns empty, not an error.
+**Datasets must be present.** `datasets/current/` is not in git: `make/data-release.sh fetch`
+downloads the latest data release (every domain, bulk included: ~110 MB compressed, ~2.2 GB
+unpacked, ~40 s), or `make -C etl <domain>` builds one from the live source (see CLAUDE.md
+Commands). A query that joins a missing domain returns empty, not an error.
 
-**Always pass `--base`.** Committed TriG is base-**relative** with no `@base`; without a base,
+**Always pass `--base`.** The TriG is base-**relative** with no `@base`; without a base,
 relative IRIs resolve to `file://…` garbage and joins silently fail.
 
 ### Live endpoint — `https://linkeddata.lt/sparql` — throttled, for a few interactive queries only

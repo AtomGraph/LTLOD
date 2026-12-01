@@ -83,6 +83,7 @@ The normalizer (`ltlod-declarations`) reports declarations / persons / unmatched
 - Compare with the previous run: declarations and persons should only grow; the new
   year should have ~130–140 group-506 declarations (the Seimas has 141 seats).
 - Update the counts in CLAUDE.md's Verification section.
-- Commit `data/vmi-fr0001.json`, any `aliases.csv` / taxonomy rows, and
-  `datasets/current/declarations/` + `taxonomies/` on a branch; then load it into the
-  triplestore as usual (`make load`).
+- Commit `data/vmi-fr0001.json` and any `aliases.csv` / taxonomy rows on a branch.
+  `datasets/current/` is not in git: once merged, the `refresh-data` workflow rebuilds the
+  domain from the committed harvest on its next Sunday run and publishes it in the data release,
+  which prod loads.

@@ -8,10 +8,11 @@
 # every named graph (~190k) — minutes to hours per query. TDB2 answers it from
 # its quad indexes, as Fuseki does in deployment.
 #
-# Committed TriG is base-relative; resolve every file against ONE base first
+# The data is not in git: fetch it first (`make/data-release.sh fetch`, ~40 s) or build it
+# with `make -C etl`. The TriG is base-relative; resolve every file against ONE base first
 # (arq's per-file --data would resolve each file's relative IRIs against its own
 # file:// URL and break cross-graph joins). Default base = prod, since some
-# committed queries pin linkeddata.lt URIs; override with BASE=… ./run.sh …
+# queries pin linkeddata.lt URIs; override with BASE=… ./run.sh …
 #
 # Usage:
 #   ./run.sh <query.rq> [extra tdb2.tdbquery args, e.g. --results=csv]
@@ -23,6 +24,9 @@ data_dir="$dir/../datasets/current"
 JENA_HOME="${JENA_HOME:-/Users/martynas/WebRoot/apache-jena-6.1.0}"
 BASE="${BASE:-https://linkeddata.lt/}"
 export JVM_ARGS="${JVM_ARGS:--Xmx4g}"
+
+ls "$data_dir"/*/*.trig >/dev/null 2>&1 || {
+    echo "ERROR: no data under datasets/current/ - run make/data-release.sh fetch (or make -C etl)" >&2; exit 1; }
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT

@@ -27,7 +27,7 @@ make -C etl/legal-entities entities   # the full JAR register (~547k entities in
                                # ~15 min, ~10 of them fetching; graphified in CHUNK_ROWS=25000
                                # chunks, JOBS=3 in parallel); entities.trig is gitignored bulk
                                # output (~14.4M quads, ~1 GB). `all` builds it too;
-                               # `make -C etl/legal-entities institutions` = the committed part
+                               # `make -C etl/legal-entities institutions` = the budget institutions only
 make -C etl/elections all      # Seimas election results per constituency (ELECTIONS="2020 2024")
                                # from VRK's public ArcGIS layers, plus campaign finance
                                # (`finance`, CAMPAIGN_TYPES="SEI") from the browser-harvested
@@ -84,7 +84,7 @@ make -C etl land-acquisitions  # NŽT applications to acquire agricultural/fores
                                # natural persons counted only (natural-persons.trig, committed);
                                # cache/name-check.csv lists the applications whose name and code disagree
 make BASE=https://linkeddata.lt/   # prod base URI (default https://localhost:4443/, see etl/config.mk);
-                               # committed datasets/current/ are base-RELATIVE (no @base) — identical
+                               # datasets/current/ TriG is base-RELATIVE (no @base) — identical
                                # for any BASE; the base is (re)applied at load/parse/validate time
 
 /harvest-declarations          # yearly (after 1 Oct): re-harvest VMI property declarations in
@@ -120,15 +120,18 @@ make -C etl/audit sample       # audit the name-based links to persons/ (ltlod:m
                                # fills `verdict` (ok / wrong / unsure). Never overwrites filled files.
 make -C etl/audit score        # precision per link type and method, Wilson 95 % interval
 
-# Unattended refresh (.github/workflows/refresh-data.yml): nightly the Seimas/officials core,
-# Sundays + the registers and person matchers, the 3rd of the month public-spending + Sodra.
-# Per target (.github/scripts/refresh.sh): the domain's make (validate + SHACL) must pass and no
-# file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled back and keeps its previous data;
-# a file whose only change is dct:created/quad order is put back as it was. Committed files go to
-# master; ALL TriG (bulk included) goes out as a GitHub release data-YYYYMMDD-HHMMSS (+ manifest.tsv:
-# graphs, quads, canonical hash), the next run's starting point and what deployments pull.
-make/data-release.sh fetch|publish <dir>   # the data release; the first publish (seed) runs
-                               # from a workstation holding every bulk file
+# DATA IS NOT IN GIT (since 2026-12-01): datasets/current/ is gitignored ETL output, published as
+# GitHub releases data-YYYYMMDD-HHMMSS (every TriG zstd'd + manifest.tsv: graphs, quads, canonical
+# hash; newest 7 kept, "latest" = current). Unattended refresh (.github/workflows/refresh-data.yml):
+# nightly the Seimas/officials core, Sundays + the registers and person matchers, the 3rd of the
+# month public-spending + Sodra. Per target (.github/scripts/refresh.sh): the domain's make
+# (validate + SHACL) must pass and no file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled
+# back to the previous release; a file whose only change is dct:created/quad order is put back as it
+# was, and a run with no real change publishes nothing. Deployments pull the release.
+make/data-release.sh fetch     # unpack the latest data release into datasets/current/ (~40 s,
+                               # ~110 MB; gh CLI) - before queries/run.sh, make load, the audit…
+make/data-release.sh publish   # publish datasets/current/ as a new release (by hand: only when
+                               # every domain is present locally - a missing file is dropped)
 make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
                                # inputs on the fixed `harvest-inputs` release so CI rebuilds them
 
@@ -189,8 +192,9 @@ Every domain runs the same four stages (shared scripts in `etl/lib/`):
 4. **validate** — `riot --validate` + every graph must have `dct:title` and
    `foaf:primaryTopic` on the graph URI (see `etl/lib/validate.sh`) + SHACL
    shapes per entity type (`etl/shapes/<domain>.ttl`, auto-selected by output
-   dir, executed via `etl/lib/shacl.sh`; also run in CI on committed datasets
-   by `.github/workflows/shacl-validation.yml`). Both `validate.sh` and `shacl.sh`
+   dir, executed via `etl/lib/shacl.sh`; run per domain by every scheduled refresh, and by
+   `.github/workflows/shacl-validation.yml` against the latest data release whenever the
+   shapes or validators change). Both `validate.sh` and `shacl.sh`
    take a base to resolve the relative IRIs (validate.sh pre-resolves to N-Quads).
 
 Post-ETL: `ltlod-reconcile` matches entities to Wikidata (closed candidate sets
@@ -434,8 +438,12 @@ since the rows differ in the image cell.
   (W3C Time). No reification, no RDF-star. Current state = interval without `time:hasEnd`.
 - **Docs in Lithuanian** (README, EXAMPLES.md); code, code comments and CLAUDE.md
   in English. Python is uv-managed (`etl/tools/`).
-- Committed outputs live in `datasets/current/`; bulk regenerable files
-  (settlements/streets TriG, ~59 MB; the calendar, ~16 MB) are gitignored.
+- Outputs live in `datasets/current/`, which is **not in git**: it is published as the data
+  release (see Commands; `make/data-release.sh fetch` to get it). Until 2026-12-01 the small
+  outputs were committed and only the bulk ones gitignored; per-domain notes elsewhere in this
+  file that call an output "committed" or "gitignored bulk" describe that former size split — all
+  of them are now release-only. What IS committed are the hand-curated inputs (`etl/*/data/*.csv`,
+  `wikidata-alignments.csv`, `holidays.csv`, `vmi-fr0001.json`), mappings, shapes and the app.
 - **Temporal relationships link to the calendar (ETL rule)**: every date in ETL
   output is a link to a calendar document *as well as* a literal. Days are
   `calendar/{yyyy}/{mm}/{dd}/#this` (plus month/year docs, `time:intervalIn`),
@@ -592,7 +600,7 @@ since the rows differ in the image cell.
   `load`, `drop`, …) — never edit it; re-sync with `cp ../LinkedDataHub/Makefile .`.
   LTLOD settings live in `make/config.mk` (e.g. `LOAD_STAGING`), its own targets
   (`install`) in `make/local.mk`.
-- **Committed TriG is base-RELATIVE with no `@base`** (base-agnostic: one dataset
+- **The published TriG is base-RELATIVE with no `@base`** (base-agnostic: one dataset
   serves any deployment base). RDF stores only absolute IRIs, so the base must be
   reapplied on EVERY read — always pass `--base` to `riot`/`arq`/`shacl`
   (`riot --base=$BASE …`) or relative IRIs resolve to `file://…` garbage. The write

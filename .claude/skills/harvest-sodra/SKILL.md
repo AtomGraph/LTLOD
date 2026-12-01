@@ -50,10 +50,10 @@ JENA_HOME=/Users/martynas/WebRoot/apache-jena-5.6.0 make -C etl/sodra       # SO
 JENA_HOME=/Users/martynas/WebRoot/apache-jena-5.6.0 make -C etl/sodra SODRA_CUBE=1
 ```
 
-`etl/sodra/data/` is gitignored (tens of MB per year), as are the generated
-`datasets/current/employment/employers.trig` (one summary observation per employer: latest
-month + window aggregates) and the opt-in `observations-*.trig`; only `dataset.trig` (the
-cube definitions) is committed. Without `SODRA_CUBE=1` stale `observations-*.trig` are deleted.
+`etl/sodra/data/` is gitignored (tens of MB per year), as is all of `datasets/current/` (here
+`employment/employers.trig`, one summary observation per employer: latest month + window
+aggregates, the opt-in `observations-*.trig` and the `dataset.trig` cube definitions) - the
+data is published as the data release. Without `SODRA_CUBE=1` stale `observations-*.trig` are deleted.
 
 The normalizer (`ltlod-sodra`) reports employers / months / cube observations, merged duplicate
 rows, skipped rows without a JAR code and unresolved municipalities.

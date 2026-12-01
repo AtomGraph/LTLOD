@@ -1,16 +1,19 @@
 name: SHACL validation
 
+# The data is not in git: it lives in the data release, which the refresh workflow validates domain
+# by domain as it builds it. This check covers the other direction - a change to the shapes or the
+# validators is run against the latest published data, so a shape edit that the current data
+# would fail is caught in its PR, not on the next scheduled refresh.
+
 on:
   push:
     paths:
-      - 'datasets/current/**'
       - 'etl/shapes/**'
       - 'etl/lib/validate.sh'
       - 'etl/lib/shacl.sh'
       - '.github/workflows/shacl-validation.yml'
   pull_request:
     paths:
-      - 'datasets/current/**'
       - 'etl/shapes/**'
       - 'etl/lib/validate.sh'
       - 'etl/lib/shacl.sh'
@@ -18,8 +21,11 @@ on:
 
 env:
   JENA_VERSION: 6.1.0
-  # committed TriG is base-relative; resolve against the prod base for validation
+  # the published TriG is base-relative; resolve against the prod base for validation
   BASE: https://linkeddata.lt/
+  # files above this size (the bulk ones: the full JAR register, taxes, invoices…) are validated
+  # by the refresh that builds them; here they would only cost time and memory
+  MAX_MB: 30
 
 jobs:
   validate:
@@ -47,13 +53,17 @@ jobs:
           mkdir -p ~/jena
           tar -xzf /tmp/jena.tar.gz -C ~/jena --strip-components=1
 
+      - name: Fetch the latest data release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: make/data-release.sh fetch
+
       - name: Validate datasets
         run: |
           export JENA_HOME="$HOME/jena"
           rc=0
-          # settlements.trig/streets.trig are gitignored (bulk) — absent here,
-          # validated during local `make` runs instead
           for f in datasets/current/*/*.trig; do
+            [ "$(wc -c < "$f")" -le $((MAX_MB * 1000000)) ] || { echo "skip (bulk): $f"; continue; }
             domain=$(basename "$(dirname "$f")")
             echo "::group::$f"
             case "$(basename "$f")" in

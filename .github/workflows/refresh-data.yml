@@ -1,13 +1,14 @@
 name: Refresh data
 
 # Rebuilds the domains from their live sources, unattended:
-#   1. fetch the previous data release (the bulk gitignored files) and the harvest inputs;
+#   1. fetch the previous data release (all of datasets/current/, which is not in git) and the
+#      encrypted harvest inputs;
 #   2. rebuild the targets, guarded (.github/scripts/refresh.sh): each domain's own validation +
 #      SHACL, and a drift guard that refuses a file which lost more than DRIFT_PCT % of its graphs.
 #      A failed domain keeps its previous data;
-#   3. commit the committed part of datasets/current/ to master, when it really changed;
-#   4. publish everything as a new data release (make/data-release.sh), which deployments pull.
-# The run fails (and GitHub notifies) when any target failed, after committing what passed.
+#   3. publish the result as a new data release (make/data-release.sh) when any file really
+#      changed - the data's only home, which deployments pull. Nothing is committed.
+# The run fails (and GitHub notifies) when any target failed, after publishing what passed.
 #
 # Schedules: nightly the Seimas/officials core; weekly also the registers and the domains that
 # match persons; monthly the heavy NBFC public-spending fetch and Sodra.
@@ -24,7 +25,7 @@ on:
         required: false
         default: ''
       publish:
-        description: 'Commit + publish the result (master only)'
+        description: 'Publish the result as a data release (master only)'
         type: boolean
         default: true
 
@@ -127,20 +128,6 @@ jobs:
           .github/scripts/refresh.sh "$RELEASE_DIR" $TARGETS || rc=$?
           echo "rc=$rc" >> "$GITHUB_OUTPUT"
           [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]      # 2 = some targets failed, the rest are kept
-
-      - name: Commit
-        id: commit
-        if: github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || inputs.publish)
-        run: |
-          if git diff --cached --quiet -- datasets/current; then
-            echo "No committed file really changed"; exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -q -m "Refresh data $(date -u +%F)" \
-            -m "Automated rebuild from the live sources (refresh-data workflow, run ${{ github.run_id }})."
-          git pull -q --rebase origin master
-          git push -q origin HEAD:master
 
       - name: Publish the data release
         if: >-
