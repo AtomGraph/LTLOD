@@ -139,3 +139,7 @@ What to do when something doesn't match:
   remove the "partial" notes from CLAUDE.md, README.md and `docs/sources/vtek.md`.
 - Commit `datasets/current/vtek/` (plus any alias or taxonomy rows) on a branch, but
   never the `data/*.json` harvests.
+- Upload the harvest for the unattended refresh: `make/harvest-inputs.sh upload vtek`. It
+  replaces the `vtek` asset on the `harvest-inputs` GitHub release (public, like the data
+  built from it), so the `refresh-data` workflow rebuilds this domain on its Sunday
+  run from now on, against the current persons/ and registers. Ask before the first upload.

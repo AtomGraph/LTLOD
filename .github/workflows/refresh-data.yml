@@ -1,0 +1,155 @@
+name: Refresh data
+
+# Rebuilds the domains from their live sources, unattended:
+#   1. fetch the previous data release (the bulk gitignored files) and the harvest inputs;
+#   2. rebuild the targets, guarded (.github/scripts/refresh.sh): each domain's own validation +
+#      SHACL, and a drift guard that refuses a file which lost more than DRIFT_PCT % of its graphs.
+#      A failed domain keeps its previous data;
+#   3. commit the committed part of datasets/current/ to master, when it really changed;
+#   4. publish everything as a new data release (make/data-release.sh), which deployments pull.
+# The run fails (and GitHub notifies) when any target failed, after committing what passed.
+#
+# Schedules: nightly the Seimas/officials core; weekly also the registers and the domains that
+# match persons; monthly the heavy NBFC public-spending fetch and Sodra.
+
+on:
+  schedule:
+    - cron: '17 1 * * 1-6'    # nightly core (Mon-Sat)
+    - cron: '17 1 * * 0'      # Sunday: core + registers + person matchers
+    - cron: '17 5 3 * *'      # 3rd of the month: public spending + Sodra
+  workflow_dispatch:
+    inputs:
+      targets:
+        description: 'Targets (domain or domain:goal), space-separated; empty = the nightly core'
+        required: false
+        default: ''
+      publish:
+        description: 'Commit + publish the result (master only)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+env:
+  JENA_VERSION: 5.6.0      # arq 6.x cannot write quad CONSTRUCT results (apache/jena#4091)
+  BASE: https://linkeddata.lt/
+  RELEASE_DIR: ${{ github.workspace }}/../release
+  CORE: >-
+    taxonomies calendar admin-units seimas seimas:photos seimas:votes seimas:bills seimas:videos
+    officials
+  REGISTERS: >-
+    legal-entities facilities procurement land-acquisitions taxes insolvency eu-funds
+    declarations elections vtek
+  MONTHLY: public-spending sodra
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Apache Jena
+        id: jena-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/jena
+          key: apache-jena-${{ env.JENA_VERSION }}
+
+      - name: Download Apache Jena
+        if: steps.jena-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://archive.apache.org/dist/jena/binaries/apache-jena-${JENA_VERSION}.tar.gz" -o /tmp/jena.tar.gz
+          echo "$(curl -fsSL "https://archive.apache.org/dist/jena/binaries/apache-jena-${JENA_VERSION}.tar.gz.sha512" | awk '{print $1}')  /tmp/jena.tar.gz" | sha512sum -c -
+          mkdir -p ~/jena
+          tar -xzf /tmp/jena.tar.gz -C ~/jena --strip-components=1
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xmlstarlet xsltproc zstd
+          echo "JENA_HOME=$HOME/jena" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Pull the CSV2RDF image
+        run: docker pull -q atomgraph/csv2rdf
+
+      - name: Choose targets
+        id: targets
+        env:
+          INPUT_TARGETS: ${{ inputs.targets }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in
+            '17 1 * * 0') t="$CORE $REGISTERS" ;;
+            '17 5 3 * *') t="$MONTHLY" ;;
+            *)            t="${INPUT_TARGETS:-$CORE}" ;;
+          esac
+          echo "list=$t" >> "$GITHUB_OUTPUT"
+          echo "Targets: $t"
+
+      - name: Fetch the previous data release + harvest inputs
+        env:
+          HARVEST_KEY: ${{ secrets.HARVEST_KEY }}
+        run: |
+          make/data-release.sh fetch "$RELEASE_DIR"
+          make/harvest-inputs.sh fetch
+
+      - name: Refresh
+        id: refresh
+        env:
+          TARGETS: ${{ steps.targets.outputs.list }}
+        run: |
+          # sources harvested in a browser rebuild only once their inputs were uploaded
+          # (make/harvest-inputs.sh); until then they keep their previous data, without failing
+          ls etl/vtek/data/*.json >/dev/null 2>&1 || { TARGETS="${TARGETS//vtek/}"; echo "::notice::no VTEK harvest uploaded - vtek skipped"; }
+          ls etl/sodra/data/*.zip >/dev/null 2>&1 || { TARGETS="${TARGETS//sodra/}"; echo "::notice::no Sodra harvest uploaded - sodra skipped"; }
+          rc=0
+          # shellcheck disable=SC2086
+          .github/scripts/refresh.sh "$RELEASE_DIR" $TARGETS || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]      # 2 = some targets failed, the rest are kept
+
+      - name: Commit
+        id: commit
+        if: github.ref == 'refs/heads/master' && (github.event_name == 'schedule' || inputs.publish)
+        run: |
+          if git diff --cached --quiet -- datasets/current; then
+            echo "No committed file really changed"; exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "Refresh data $(date -u +%F)" \
+            -m "Automated rebuild from the live sources (refresh-data workflow, run ${{ github.run_id }})."
+          git pull -q --rebase origin master
+          git push -q origin HEAD:master
+
+      - name: Publish the data release
+        if: >-
+          steps.refresh.outputs.changed != '0' && github.ref == 'refs/heads/master' &&
+          (github.event_name == 'schedule' || inputs.publish)
+        run: make/data-release.sh publish "$RELEASE_DIR"
+
+      - name: Report failed targets
+        if: steps.refresh.outputs.rc == '2'
+        run: |
+          echo "::error::Some targets failed and kept their previous data - see the job summary"
+          exit 1

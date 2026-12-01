@@ -110,3 +110,7 @@ candidate results) and unmatched rows (`etl/elections/cache/finance/unmatched.cs
 - Commit `datasets/current/elections/campaign-finance.trig` and the
   `datasets/current/taxonomies/campaign-*.trig` schemes on a branch, **never the CSVs**;
   `campaign-expenses.trig` is gitignored bulk output. Then load as usual (`make load`).
+- Upload the harvest for the unattended refresh: `make/harvest-inputs.sh upload vrk`. It
+  replaces the `vrk` asset on the `harvest-inputs` GitHub release (public, like the data
+  built from it), so the `refresh-data` workflow rebuilds this domain on its Sunday
+  run from now on, against the current persons/ and registers. Ask before the first upload.

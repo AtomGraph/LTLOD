@@ -120,6 +120,18 @@ make -C etl/audit sample       # audit the name-based links to persons/ (ltlod:m
                                # fills `verdict` (ok / wrong / unsure). Never overwrites filled files.
 make -C etl/audit score        # precision per link type and method, Wilson 95 % interval
 
+# Unattended refresh (.github/workflows/refresh-data.yml): nightly the Seimas/officials core,
+# Sundays + the registers and person matchers, the 3rd of the month public-spending + Sodra.
+# Per target (.github/scripts/refresh.sh): the domain's make (validate + SHACL) must pass and no
+# file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled back and keeps its previous data;
+# a file whose only change is dct:created/quad order is put back as it was. Committed files go to
+# master; ALL TriG (bulk included) goes out as a GitHub release data-YYYYMMDD-HHMMSS (+ manifest.tsv:
+# graphs, quads, canonical hash), the next run's starting point and what deployments pull.
+make/data-release.sh fetch|publish <dir>   # the data release; the first publish (seed) runs
+                               # from a workstation holding every bulk file
+make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
+                               # inputs on the fixed `harvest-inputs` release so CI rebuilds them
+
 uv run --project etl/tools ltlod-reconcile <admin-units|persons> [--base …] --input … --output …
 
 make sef                       # compile the client-side XSLT override (files/client.xsl) to a

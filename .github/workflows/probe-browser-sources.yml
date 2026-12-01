@@ -1,0 +1,44 @@
+name: Probe browser-harvested sources
+
+# Manual check: can a GitHub-hosted runner reach the sources that are harvested in a browser
+# today (Sodra, VTEK, VRK, VMI)? Each is fetched with a plain GET and with headless Chromium;
+# the job summary says per source whether the page loads or a bot challenge answers instead.
+# A source that loads can move into the scheduled refresh; one that is challenged cannot.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Playwright + Chromium
+        working-directory: .github/scripts
+        run: |
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Probe
+        working-directory: .github/scripts
+        run: node probe-hosts.mjs
+
+      # the Seimas videos overlay lists the channel with yt-dlp; YouTube often refuses datacenter IPs
+      - uses: astral-sh/setup-uv@v5
+      - name: Probe YouTube (yt-dlp)
+        run: |
+          if out=$(uvx yt-dlp@latest --flat-playlist --playlist-end 5 --print '%(id)s %(title)s' \
+                   https://www.youtube.com/@AtvirasSeimas/videos 2>&1); then
+            v="OK"; else v="BLOCKED"; fi
+          echo "$out"
+          printf '\n| youtube (yt-dlp) | %s |\n' "$v" >> "$GITHUB_STEP_SUMMARY"

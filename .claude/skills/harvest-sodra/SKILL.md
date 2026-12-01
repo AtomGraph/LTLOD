@@ -83,3 +83,7 @@ rows, skipped rows without a JAR code and unresolved municipalities.
   insured).
 - Employer links resolve once the full JAR register is loaded (`legal-entities/`); with
   only the budget institutions, `employment-institutions-by-form.rq` shows the overlap.
+- Upload the harvest for the unattended refresh: `make/harvest-inputs.sh upload sodra`. It
+  replaces the `sodra` asset on the `harvest-inputs` GitHub release (public, like the data
+  built from it), so the `refresh-data` workflow rebuilds this domain on its monthly (3rd)
+  run from now on, against the current persons/ and registers. Ask before the first upload.
