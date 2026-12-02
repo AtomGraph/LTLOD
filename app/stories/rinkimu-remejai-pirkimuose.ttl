@@ -1,0 +1,259 @@
+@prefix dh:     <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# A data story (see app/stories.ttl): VRK campaign finance (legal-person donations to Seimas
+# election campaigns, all but a handful from 2008–2011, before the 2012 ban) joined with public
+# procurement contracts (CVP IS) on the JAR code both pipelines mint into the legal-entity IRI.
+# Queries are pinned to donations dated before 2012-01-01 and to contracts concluded between
+# 2025-10-19 and 2026-10-19 — the window the procurement dataset held when the story was written —
+# so the figures in the text are what the tables show while that window is in the dataset. Links
+# in the text are relative to this document (stories/rinkimu-remejai-pirkimuose/).
+
+<> a dh:Item ;
+    dct:title "2008-ųjų rinkimų rėmėjai šiandienos pirkimuose"@lt, "The 2008 campaign donors in today's procurement"@en ;
+    dct:description "Iki 2012 m. įmonės galėjo aukoti rinkimų kampanijoms; 98 iš 437 tuometinių rėmėjų šiandien yra viešųjų pirkimų tiekėjai, per metus sudarę 1 927 sutartis už 656 mln. Eur — tarp jų trečdalis „Via Lietuva“ kelių darbų vertės."@lt, "Until 2012 companies could fund election campaigns; 98 of the 437 donors of that time are public contractors today, with 1 927 contracts worth €656M in a year — a third of Via Lietuva's road works by value among them."@en ;
+    foaf:primaryTopic <#this> ;
+    rdf:_1 <#lede> ;
+    rdf:_2 <#donors-intro> ;
+    rdf:_3 <#donors-block> ;
+    rdf:_4 <#roads-intro> ;
+    rdf:_5 <#roads-block> ;
+    rdf:_6 <#hedging-intro> ;
+    rdf:_7 <#parties-block> ;
+    rdf:_8 <#limits-intro> ;
+    rdf:_9 <#method> .
+
+# dct:title, not (only) schema:headline: LDH labels resources from dct:title / rdfs:label /
+# skos:prefLabel etc. and the children listing renders this article — without a label
+# property it falls back to the URI fragment ("this").
+<#this> a schema:Article ;
+    dct:title "2008-ųjų rinkimų rėmėjai šiandienos pirkimuose"@lt, "The 2008 campaign donors in today's procurement"@en ;
+    dct:description "Iki 2012 m. įmonės galėjo aukoti rinkimų kampanijoms; 98 iš 437 tuometinių rėmėjų šiandien yra viešųjų pirkimų tiekėjai, per metus sudarę 1 927 sutartis už 656 mln. Eur — tarp jų trečdalis „Via Lietuva“ kelių darbų vertės."@lt, "Until 2012 companies could fund election campaigns; 98 of the 437 donors of that time are public contractors today, with 1 927 contracts worth €656M in a year — a third of Via Lietuva's road works by value among them."@en ;
+    schema:headline "2008-ųjų rinkimų rėmėjai šiandienos pirkimuose"@lt ;
+    schema:datePublished "2026-10-25"^^xsd:date ;
+    schema:inLanguage "lt" .
+
+<#lede> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <p class="lede">Nuo 2012 m. Lietuvoje įmonės politinėms kampanijoms aukoti nebegali. Paskutiniai rinkimai, kuriuose jos tai darė atvirai, buvo <a href="../../elections/">2008 m. Seimo rinkimai</a>: VRK duomenyse — 648 juridinių asmenų aukos iš 437 įmonių, iš viso 1,6 mln. Eur (tuomet litais). Sujungus šias aukas su <a href="../../procurement-contracts/">viešųjų pirkimų sutartimis</a>, sudarytomis per metus iki <a href="../../calendar/2026/10/19/">2026-10-19</a>, matyti, kas iš tų rėmėjų šiandien yra valstybės tiekėjai: <strong>98 įmonės, 1 927 sutartys, 656 mln. Eur</strong> — 6,4 proc. visų to laikotarpio sutarčių vertės, kurią pasidalijo 9 325 tiekėjai.</p>
+        <p>Didžiausi 2008 m. rėmėjai, kurie tebėra tiekėjai, — kelių ir tiltų statytojai: <a href="../../legal-entities/133556411/">„YIT Kausta“</a>, <a href="../../legal-entities/121477326/">„Tilsta“</a>, <a href="../../legal-entities/122211549/">„Stebulė“</a>, <a href="../../legal-entities/110801759/">„Fegda“</a>, <a href="../../legal-entities/249672710/">„Alkesta“</a>, <a href="../../legal-entities/147710353/">„Panevėžio keliai“</a>. Jų aukos buvo nedidelės — dažniausiai po 5 000 litų (1 448 Eur) kandidatui ar partijai, iš viso nuo kelių iki keliolikos tūkstančių litų, — o šiandienos sutartys skaičiuojamos dešimtimis milijonų. Tarp aukos ir sutarties — septyniolika metų, keturios Vyriausybės ir visai kiti pirkimų įstatymai, todėl priežastinio ryšio čia ieškoti neverta. Istorija apie kitką: kurios įmonės tuomet laikė verta investuoti į politiką, ir kam iš jų valstybė dabar yra didžiausias klientas.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#donors-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Rėmėjai, kurie šiandien yra tiekėjai</h2>
+        <p>Lentelėje — kiekviena iki 2012 m. aukojusi įmonė, turinti bent vieną sutartį per paskutinius 12 mėnesių: kiek ir kam aukojo (atskirų gavėjų — partijų ar kandidatų — skaičius), kiek sutarčių sudarė ir už kiek. Įmonė su auka ir su sutartimi sujungta pagal juridinio asmens kodą, ne pagal pavadinimą, todėl pervadintos įmonės atpažįstamos, o bendravardės — ne painiojamos. Bankų eilutės apačioje (po kelis eurus) — ne aukos, o VRK ataskaitose aukomis įrašytos sąskaitų palūkanos.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#donors-block> a ldh:Object ;
+    rdf:value <#donors> .
+
+<#donors> a ldh:ResultSetChart ;
+    dct:title "Iki 2012 m. kampanijoms aukojusios įmonės, turinčios viešųjų pirkimų sutarčių (2025-10-19 – 2026-10-19)"@lt, "Companies that donated to campaigns before 2012 and hold public contracts (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#donors-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "imone" ;
+    ldh:seriesVarName "aukos" ;
+    ldh:seriesVarName "aukota_eur" ;
+    ldh:seriesVarName "gavejai" ;
+    ldh:seriesVarName "sutartys" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#donors-query> a sp:Select ;
+    dct:title "Įmonės, aukojusios Seimo rinkimų kampanijoms iki 2012 m. ir laimėjusios viešųjų pirkimų sutarčių"@lt, "Companies that donated to Seimas election campaigns before 2012 and won public contracts"@en ;
+    sp:text """PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX schema: <https://schema.org/>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Legal-person donations (funding source JAA) dated before the 2012 ban, grouped per donor
+# company, joined on the legal-entity IRI with the company's contracts concluded in the window.
+# The donor name is the one VRK recorded at the time.
+SELECT ?imone ?aukos ?aukota_eur ?gavejai ?sutartys ?suma_eur
+WHERE
+{
+    {
+        SELECT ?company (SAMPLE(?donorName) AS ?imone) (COUNT(?donation) AS ?aukos) (SUM(?value) AS ?aukota_eur) (COUNT(DISTINCT ?recipient) AS ?gavejai)
+        WHERE
+        {
+            GRAPH ?participantGraph
+            {
+                ?donation ltlod:donor ?company ;
+                    ltlod:donorName ?donorName ;
+                    ltlod:recipient ?recipient ;
+                    dct:type ?source ;
+                    dct:date ?date ;
+                    schema:value ?value .
+            }
+            FILTER(STRENDS(STR(?source), "/taxonomies/campaign-funding-sources/jaa/#this"))
+            FILTER(?date < "2012-01-01"^^xsd:date)
+        }
+        GROUP BY ?company
+    }
+    {
+        SELECT ?company (COUNT(DISTINCT ?contract) AS ?sutartys) (SUM(?amount) AS ?suma_eur)
+        WHERE
+        {
+            GRAPH ?contractGraph
+            {
+                ?contract a epo:Contract ;
+                    epo:bindsContractor ?contractor ;
+                    epo:hasContractValue ?value ;
+                    epo:hasContractConclusionDate ?concluded .
+                ?contractor epo:playedBy ?company .
+                ?value epo:hasAmountValue ?amount .
+            }
+            FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+        }
+        GROUP BY ?company
+    }
+}
+ORDER BY DESC(?suma_eur)""" .
+
+<#roads-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Trečdalis „Via Lietuva“ darbų</h2>
+        <p>Valstybės kelių valdytoja <a href="../../legal-entities/188710638/">AB „Via Lietuva“</a> per metus sudarė 407 sutartis už 564 mln. Eur. 36 iš jų — su 2008 m. kampanijų rėmėjais, bet tai 172,6 mln. Eur, arba <strong>30,6 proc. visos vertės</strong>: „YIT Kausta“ (10 sutarčių, 65,6 mln. Eur), „Fegda“ (9, 41,0 mln.), „Alkesta“ (8, 32,3 mln.), „Panevėžio keliai“ (6, 23,1 mln.), „Tilsta“ (2, 10,3 mln.). Kelių priežiūros bendrovėje <a href="../../legal-entities/232112130/">„Kelių priežiūra“</a> rėmėjų dalis kuklesnė — 117 sutarčių ir 9,3 proc. vertės. Didžiausios pavienės rėmėjų sutartys — ne kelininkų: „Stebulės“ 55 mln. Eur sutartis su <a href="../../legal-entities/188710061/">Vilniaus miesto savivaldybe</a>, „Tilstos“ 38,2 mln. Eur su <a href="../../legal-entities/125196077/">Palangos miesto savivaldybe</a> ir 29,7 mln. Eur su <a href="../../legal-entities/240329870/">Klaipėdos uosto direkcija</a>.</p>
+        <p>Kelių statyba yra koncentruota rinka — pagrindinių rangovų Lietuvoje yra keliolika, ir visi jie 2008 m. buvo ne mažiau matomi nei dabar. Tai, kad būtent jie tuomet aukojo, tiek pat pasako apie rinką, kiek apie politiką: rėmė tos įmonės, kurių pajamos labiausiai priklausė nuo valstybės užsakymų.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#roads-block> a ldh:Object ;
+    rdf:value <#roads> .
+
+<#roads> a ldh:ResultSetChart ;
+    dct:title "„Via Lietuva“ sutartys su 2008 m. kampanijų rėmėjais (2025-10-19 – 2026-10-19)"@lt, "Via Lietuva's contracts with the 2008 campaign donors (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#roads-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "sutartis" ;
+    ldh:seriesVarName "tiekejas" ;
+    ldh:seriesVarName "data" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#roads-query> a sp:Select ;
+    dct:title "AB „Via Lietuva“ viešųjų pirkimų sutartys su įmonėmis, aukojusiomis rinkimų kampanijoms iki 2012 m."@lt, "Public contracts of AB Via Lietuva with companies that donated to election campaigns before 2012"@en ;
+    sp:text """PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Contracts of buyer legal-entities/188710638/ (AB "Via Lietuva") in the window whose contractor
+# made a legal-person donation before 2012. The contract is projected as a resource, so LDH
+# renders its title as a link to the contract document.
+SELECT DISTINCT ?sutartis ?tiekejas (?concluded AS ?data) (?amount AS ?suma_eur)
+WHERE
+{
+    GRAPH ?contractGraph
+    {
+        ?sutartis a epo:Contract ;
+            epo:bindsBuyer ?buyerRole ;
+            epo:bindsContractor ?contractor ;
+            epo:hasContractValue ?value ;
+            epo:hasContractConclusionDate ?concluded .
+        ?buyerRole epo:playedBy ?buyer .
+        ?contractor epo:playedBy ?company .
+        ?value epo:hasAmountValue ?amount .
+    }
+    FILTER(STRENDS(STR(?buyer), "/legal-entities/188710638/#this"))
+    FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+    {
+        SELECT DISTINCT ?company (SAMPLE(?donorName) AS ?tiekejas)
+        WHERE
+        {
+            GRAPH ?participantGraph
+            {
+                ?donation ltlod:donor ?company ;
+                    ltlod:donorName ?donorName ;
+                    dct:type ?source ;
+                    dct:date ?date .
+            }
+            FILTER(STRENDS(STR(?source), "/taxonomies/campaign-funding-sources/jaa/#this"))
+            FILTER(?date < "2012-01-01"^^xsd:date)
+        }
+        GROUP BY ?company
+    }
+}
+ORDER BY DESC(?amount)""" .
+
+<#hedging-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Aukojo visiems</h2>
+        <p>Rėmėjų aukos nebuvo partinės. „YIT Kausta“ 2008 m. rugsėjį po 5 000 litų skyrė trijų partijų kandidatams: socialdemokratui Biržuose–Kupiškyje, liberalcentristui Širvintose–Vilniuje ir konservatorei Žaliakalnyje. <a href="../../legal-entities/147732969/">„Panevėžio statybos trestas“</a> rėmė Liberalų sąjūdį, liberalcentristų kandidatą ir konservatorių kandidatą; <a href="../../legal-entities/165108836/">„Parama“</a> iš Alytaus — aštuonis gavėjus iš šešių partijų, nuo konservatorių iki Centro partijos; <a href="../../legal-entities/140346267/">Klaipėdos jūrų krovinių kompanija</a> — penkis gavėjus iš penkių partijų. „Fegda“ ir „Panevėžio keliai“ aukojo ir socialdemokratų ar konservatorių kandidatui, ir Liberalų sąjūdžiui. Lentelė žemiau rodo, kuriuos nominuojančius subjektus šiandieniniai tiekėjai tuomet rėmė dažniausiai — kandidatų aukos priskirtos juos iškėlusiai partijai.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#parties-block> a ldh:Object ;
+    rdf:value <#parties> .
+
+<#parties> a ldh:ResultSetChart ;
+    dct:title "Šiandieninių tiekėjų aukos iki 2012 m. pagal partiją (kandidatų aukos — juos iškėlusiai partijai)"@lt, "Today's contractors' donations before 2012 by party (a candidate's donations go to the nominating party)"@en ;
+    spin:query <#parties-query> ;
+    ldh:chartType ac:BarChart ;
+    ldh:categoryVarName "partija" ;
+    ldh:seriesVarName "aukota_eur" .
+
+<#parties-query> a sp:Select ;
+    dct:title "Viešųjų pirkimų tiekėjų aukos rinkimų kampanijoms iki 2012 m. pagal gavusią ar kandidatą iškėlusią partiją"@lt, "Public contractors' campaign donations before 2012 by the receiving or nominating party"@en ;
+    sp:text """PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX schema: <https://schema.org/>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Donations before 2012 by companies that hold a contract in the window, summed per party: the
+# recipient participant itself when it is a party (ltlod:campaignOf -> parties/), else the party
+# that nominated the candidate (ltlod:nominatedBy). Participants with neither are left out.
+SELECT ?partija (COUNT(?donation) AS ?aukos) (SUM(?value) AS ?aukota_eur) (COUNT(DISTINCT ?company) AS ?imones)
+WHERE
+{
+    GRAPH ?participantGraph
+    {
+        ?donation ltlod:donor ?company ;
+            ltlod:recipient ?recipient ;
+            dct:type ?source ;
+            dct:date ?date ;
+            schema:value ?value .
+        OPTIONAL { ?recipient ltlod:campaignOf ?partyOf }
+        OPTIONAL { ?recipient ltlod:nominatedBy ?nominator }
+    }
+    FILTER(STRENDS(STR(?source), "/taxonomies/campaign-funding-sources/jaa/#this"))
+    FILTER(?date < "2012-01-01"^^xsd:date)
+    BIND(COALESCE(?partyOf, ?nominator) AS ?party)
+    FILTER(CONTAINS(STR(?party), "/parties/"))
+    FILTER EXISTS
+    {
+        GRAPH ?contractGraph
+        {
+            ?contract a epo:Contract ;
+                epo:bindsContractor ?contractor ;
+                epo:hasContractConclusionDate ?concluded .
+            ?contractor epo:playedBy ?company .
+        }
+        FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+    }
+    GRAPH ?partyGraph { ?party skos:prefLabel ?partija FILTER(LANG(?partija) = "lt") }
+}
+GROUP BY ?partija
+ORDER BY DESC(?aukota_eur)""" .
+
+<#limits-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Ką reikia turėti omenyje</h2>
+        <p>Aukos ir sutartys — iš skirtingų epochų. 2008 m. aukojusių 437 įmonių 118 jau išregistruotos, kitos pakeitė savininkus ar veiklą; šiandienos pirkimų laimėtojas ir tuometinis aukotojas yra tas pats juridinis asmuo, bet nebūtinai tie patys žmonės. Pirkimų rinkinys apima tik 12 mėnesių ir tik sutartis nuo 10 tūkst. Eur, todėl „neturi sutarčių“ reiškia tik „neturi tokių sutarčių šiuo laikotarpiu“. Sutarties vertė — pasirašyta, ne išmokėta suma; preliminariųjų sutarčių vertė yra viršutinė riba.</p>
+        <p>VRK duomenyse yra ir 21 juridinio asmens aukos įrašas po draudimo — 2017–2025 m., iš viso 53,6 tūkst. Eur, visi išskyrus vieną pažymėti kaip nepiniginės lėšos; didžiausias — 45,3 tūkst. Eur vertės 2017 m. VšĮ „Taikomosios politikos institutas“ įrašas Liberalų sąjūdžio 2016 m. kampanijos ataskaitoje. Kaip šie įrašai suderinami su draudimu, duomenys nepaaiškina — tai klausimas VRK ataskaitų skaitytojams, ne šios istorijos tema, todėl lentelės apsiriboja aukomis iki 2012 m.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#method> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Apie duomenis</h2>
+        <p>Šaltiniai: VRK atvirų duomenų <a href="../../campaign-finance/">politinių kampanijų finansavimo</a> ataskaitos (Seimo rinkimų kampanijos 2008–2024 m., surinktos 2026-10-20; juridinių asmenų aukos — šaltinio kodas <a href="../../taxonomies/campaign-funding-sources/jaa/">JAA</a>, litais nurodytos sumos perskaičiuotos į eurus oficialiu kursu), Viešųjų pirkimų tarnybos CVP IS <a href="../../procurement-contracts/">sutartys</a> (sudarytos per 12 mėnesių iki 2026-10-19, nuo 10 tūkst. Eur, be sutarčių pakeitimų) ir <a href="../../legal-entities/">Juridinių asmenų registras</a> (statusas). Aukotojas ir tiekėjas sujungti pagal juridinio asmens kodą, kurį nurodo ir VRK, ir pirkimų registras — vardų lyginimo čia nėra. Kandidatų aukos partijoms priskirtos pagal VRK nurodytą kandidatą iškėlusią partiją.</p>
+        <p>Lentelės — gyvos SPARQL užklausos, pririštos prie aukų iki 2012 m. ir 2025-10-19 – 2026-10-19 sudarytų sutarčių; pirkimų rinkinys atnaujinamas kaip 12 mėnesių langas, todėl senstant jam šios sutartys iš jo išnyks. Visas užklausas galite vykdyti ir keisti <a href="../../sparql">SPARQL</a> sąsajoje.</p>
+    </div>"""^^rdf:XMLLiteral .
