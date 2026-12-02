@@ -122,9 +122,17 @@ make -C etl/audit score        # precision per link type and method, Wilson 95 %
 
 # DATA IS NOT IN GIT (since 2026-12-01): datasets/current/ is gitignored ETL output, published as
 # GitHub releases data-YYYYMMDD-HHMMSS (every TriG zstd'd + manifest.tsv: graphs, quads, canonical
-# hash; newest 7 kept, "latest" = current). Unattended refresh (.github/workflows/refresh-data.yml):
-# nightly the Seimas/officials core, Sundays + the registers and person matchers, the 3rd of the
-# month public-spending + Sodra. Per target (.github/scripts/refresh.sh): the domain's make
+# hash; newest 7 kept, "latest" = current). Unattended refresh ON THE SERVER (make/refresh-on-server.sh,
+# systemd timers from make/install-refresh-timer.sh, in a dedicated clone; target lists in
+# make/refresh-targets.sh): nightly the Seimas/officials core, Sundays + the registers and person
+# matchers, the 3rd of the month public-spending + Sodra. NOT on GitHub-hosted runners: get.data.gov.lt's
+# firewall answers their addresses with a 500 "Web Page Blocked" page, so every Spinta domain failed
+# there; .github/workflows/refresh-data.yml is manual-only now. The toolbox is an image
+# (make/refresh/Dockerfile) capped at REFRESH_MEM=6g with every Jena JVM at REFRESH_HEAP=4g (JVM_ARGS;
+# the domains' `JVM_ARGS ?= -Xmx8g` yields to it) - validate.sh streams its checks with awk, never an
+# in-memory arq model, so the 432k-graph public-spending file validates in 4g. A shared flock
+# (/run/lock/ltlod-heavy.lock) keeps make/update-data.sh from building a store during a refresh.
+# Per target (.github/scripts/refresh.sh): the domain's make
 # (validate + SHACL) must pass and no file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled
 # back to the previous release; a file whose only change is dct:created/quad order is put back as it
 # was, and a run with no real change publishes nothing. Deployments pull the release.
@@ -139,7 +147,11 @@ make/update-data.sh            # ON THE SERVER (timer: sudo make/install-update-
                                # acl:owner), swap (~1 min down), health check, swap back on failure.
                                # Loaded tag in fuseki/end-user.release; previous store end-user.prev
 make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
-                               # inputs on the fixed `harvest-inputs` release so CI rebuilds them
+                               # inputs on the fixed `harvest-inputs` release so the refresh rebuilds them
+make/refresh-on-server.sh <nightly|weekly|monthly|target…>   # ON THE SERVER, in the refresh's own
+                               # clone (timers: sudo make/install-refresh-timer.sh); config
+                               # /etc/ltlod-refresh.env (GH_TOKEN with contents:write, HARVEST_KEY);
+                               # REFRESH_PUBLISH=0 = dry run; log journalctl -u 'ltlod-refresh@*'
 
 uv run --project etl/tools ltlod-reconcile <admin-units|persons> [--base …] --input … --output …
 

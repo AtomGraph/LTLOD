@@ -37,3 +37,4 @@ __pycache__/
 /datasets/owner/
 /datasets/secretary/
 docker-compose.override.yml
+.refresh/

@@ -113,9 +113,44 @@ Use when starting a deployment, or resetting it to the current datasets. This al
 
 ## C. Data updates (automatic)
 
-The data is not deployed by hand: the `refresh-data` workflow publishes each rebuild as a GitHub
-data release, and the server pulls it. Install the timer once, as root, in the deployment's
-checkout:
+The data is not deployed by hand: a refresh rebuilds the domains from their live sources and
+publishes each rebuild as a GitHub data release, and the deployment pulls it.
+
+### The refresh (builds the data)
+
+It runs on a server, not on GitHub-hosted runners: get.data.gov.lt's firewall blocks their
+addresses (an HTTP 500 "Web Page Blocked" page), and most domains read it. Check that the server can
+reach it first — this must print `200`:
+
+```shell
+curl -s -o /dev/null -w '%{http_code}\n' 'https://get.data.gov.lt/datasets/gov/rc/ar/savivaldybe/Savivaldybe/:format/csv?select(sav_kodas,pavadinimas)'
+```
+
+It needs only Docker: the tools (Jena 5.6.0, uv, xmlstarlet, …) are an image built from
+`make/refresh/Dockerfile`. Use a **dedicated clone**, not the deployment's checkout — the refresh
+fills its `datasets/current/` and `etl/*/cache/` (several GB) and moves it to `origin/master` on
+every run. As root:
+
+```shell
+git clone https://github.com/AtomGraph/LTLOD.git <refresh dir>
+install -m 600 /dev/null /etc/ltlod-refresh.env
+#   GH_TOKEN=…     a fine-grained token for the repository with Contents: read and write (releases)
+#   HARVEST_KEY=…  the harvest-inputs key (optional; without it VTEK/VRK/Sodra keep their data)
+cd <refresh dir>
+REFRESH_PUBLISH=0 make/refresh-on-server.sh weekly     # dry run: builds + checks, publishes nothing
+make/install-refresh-timer.sh                         # nightly / weekly / monthly timers (UTC)
+systemctl start ltlod-refresh@weekly                  # run one now; log: journalctl -u 'ltlod-refresh@*'
+```
+
+A run is capped at `REFRESH_MEM` (6 GB) and `REFRESH_CPUS` (2), and stops early when less than
+`REFRESH_MIN_FREE_GB` (40) is free. While it runs, the hourly data update below skips (a shared
+lock), so a store rebuild and a data build never compete for memory. A failed target keeps its
+previous data and the run exits 2 (`systemctl --failed`); each run's summary is in
+`<refresh dir>/.refresh/logs/`.
+
+### The update (loads the data)
+
+Install the timer once, as root, in the deployment's checkout:
 
 ```shell
 sudo make/install-update-timer.sh     # hourly: make/update-data.sh

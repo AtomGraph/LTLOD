@@ -27,10 +27,13 @@ $(CACHE)/partners.csv: $(CACHE)/contracts.csv ;
 $(CACHE)/%.nt: $(CACHE)/%.csv
 	$(LIB)/csv2rdf.sh $< $(BASE) > $@
 
+# the validation heap; an exported JVM_ARGS wins (the server refresh caps its container's memory)
+JVM_ARGS ?= -Xmx8g
+
 $(OUT)/contracts.trig: $(CACHE)/contracts.nt $(CACHE)/partners.nt mappings/contracts.rq
 	@mkdir -p $(OUT)
 	$(LIB)/graphify.sh mappings/contracts.rq $(BASE) $(CACHE)/contracts.nt $(CACHE)/partners.nt > $@
-	JVM_ARGS=-Xmx8g $(LIB)/validate.sh $@ $(BASE) $$(($$(wc -l < $(CACHE)/contracts.csv) - 1))
+	JVM_ARGS="$(JVM_ARGS)" $(LIB)/validate.sh $@ $(BASE) $$(($$(wc -l < $(CACHE)/contracts.csv) - 1))
 
 clean:
 	rm -rf $(CACHE)
