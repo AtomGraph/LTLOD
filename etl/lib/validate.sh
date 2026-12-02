@@ -39,6 +39,31 @@ if [ "$bad" != "0" ]; then
     exit 1
 fi
 
+# Every dh:Item document names its container, and that container is one app/ installs
+# (app/{path}.ttl -> {base}{path}/). LDH grants public read through the container chain
+# (acl:default), so a document without it - or under a container nothing installs -
+# is an orphan that answers 403 once bulk-loaded.
+orphans=$(count 'PREFIX dh:   <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#>
+PREFIX sioc: <http://rdfs.org/sioc/ns#>
+SELECT (COUNT(DISTINCT ?g) AS ?n) WHERE {
+    GRAPH ?g { ?g a dh:Item FILTER NOT EXISTS { ?g sioc:has_container ?c } }
+}')
+
+if [ "$orphans" != "0" ]; then
+    echo "ERROR: $f has $orphans dh:Item graph(s) without sioc:has_container — bind ?container in the mapping" >&2
+    exit 1
+fi
+
+app="$(dirname "$0")/../../app"
+while IFS= read -r c; do
+    path="${c#"$base"}"
+    if [ "$path" = "$c" ] || [ ! -f "$app/${path%/}.ttl" ]; then
+        echo "ERROR: $f has documents in container <$c>, which app/ does not install (no app/${path%/}.ttl)" >&2
+        exit 1
+    fi
+done < <("$jena/arq" --data "$nq" --results=csv --query <(echo 'PREFIX sioc: <http://rdfs.org/sioc/ns#>
+SELECT DISTINCT ?c WHERE { GRAPH ?g { ?g sioc:has_container ?c } }') | tail -n +2 | tr -d '\r')
+
 # No blank nodes in ETL output, ever: every resource is a minted IRI (a document, its
 # #this, or a #fragment), so any pipeline or LDH page can link to and update it.
 # Intermediate CSV2RDF row bnodes never survive graphify.

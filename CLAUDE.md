@@ -196,7 +196,9 @@ Every domain runs the same four stages (shared scripts in `etl/lib/`):
    as LinkedDataHub CSV imports. (`ltlod-reconcile`/photos take `--base` as the
    rdflib publicID and are relativized the same way; see the relative-TriG gotcha.)
 4. **validate** — `riot --validate` + every graph must have `dct:title` and
-   `foaf:primaryTopic` on the graph URI (see `etl/lib/validate.sh`) + SHACL
+   `foaf:primaryTopic` on the graph URI, and every `dh:Item` a `sioc:has_container`
+   whose container `app/` installs (`{base}{path}/` ↔ `app/{path}.ttl`; an orphan is
+   unreachable by the public-read grant and answers 403) (see `etl/lib/validate.sh`) + SHACL
    shapes per entity type (`etl/shapes/<domain>.ttl`, auto-selected by output
    dir, executed via `etl/lib/shacl.sh`; run per domain by every scheduled refresh, and by
    `.github/workflows/shacl-validation.yml` against the latest data release whenever the
