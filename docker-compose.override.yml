@@ -25,7 +25,7 @@ services:
     logging: *logging
   linkeddatahub:
     logging: *logging
-    image: atomgraph/linkeddatahub:6.3.0
+    image: atomgraph/linkeddatahub:6.6.0
     environment:
       - TZ="Europe/Vilnius"
       - ENABLE_WEBID_SIGNUP=false # disable public WebID signup
@@ -86,9 +86,14 @@ services:
             } else print;
             fflush()
           }'
+  # the base builds it from LinkedDataHub's Dockerfile (the fuseki stage), which this repo does not carry; the
+  # published image is the same build: the generic Fuseki with LinkedDataHub's module
+  fuseki:
+    image: atomgraph/linkeddatahub-fuseki:6.6.0
+    build: !reset null
   # The base defines the service; this repo has no Dockerfile, so its `build:` cannot apply. Pin an
   # image built from the same source tree as the platform image above, so the sef-compiler's copy of
   # the static tree matches what is served.
   sef-compiler:
     logging: *logging
-    image: atomgraph/linkeddatahub-sef-compiler:6.3.0
+    image: atomgraph/linkeddatahub-sef-compiler:6.6.0
