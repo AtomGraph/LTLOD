@@ -95,5 +95,6 @@ WHERE
         BIND(uri(concat(str($base), "legal-entities/", ?partnerCode, "/#this")) AS ?partner)
     }
 
+    BIND(uri(concat(str($base), "eu-funds/")) AS ?container)
     BIND(NOW() AS ?now)
 }
