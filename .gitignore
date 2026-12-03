@@ -13,6 +13,8 @@ datasets/current/
 # where make/data-release.sh keeps the downloaded release (the rollback copies)
 /.release/
 /.release.lock
+# make/update-data.sh run by hand with nohup (the timer logs to the journal instead)
+/update-data.log
 
 # browser-harvested source files - re-harvest with the skills, never commit; they travel
 # encrypted on the harvest-inputs release (make/harvest-inputs.sh)
