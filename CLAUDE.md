@@ -616,8 +616,8 @@ since the rows differ in the image cell.
   `COMPOSE_PROFILES=assistant` in `.env` (LDH reads the variable too and offers the
   assistant in the UI only then); it then needs `secrets/openai_api_key.txt`, which
   `make secrets` does not generate. Re-sync from upstream by re-copying LDH's
-  file — no LTLOD edit touches the base. The `linkeddatahub` + `sef-compiler` images are
-  **pinned** (`docker-compose.override.yml`, currently `:6.3.0`), so the deployment moves
+  file — no LTLOD edit touches the base. The `linkeddatahub`, `sef-compiler` and `fuseki` images are
+  **pinned** (`docker-compose.override.yml`, currently `:6.6.0`), so the deployment moves
   between LDH releases deliberately, not on every pull. `make sef` compiles against the
   pinned image's `static/` tree, so when bumping the pin, re-run `make sef`, **commit the
   refreshed `files/client.xsl.sef.json`** (it is committed, so `git pull` ships it to prod)
