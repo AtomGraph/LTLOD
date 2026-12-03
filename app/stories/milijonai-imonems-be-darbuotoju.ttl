@@ -1,0 +1,274 @@
+@prefix dh:     <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# A data story (see app/stories.ttl): public procurement contracts (CVP IS) joined with Sodra's
+# per-employer figures (employment/, the employer's latest reported month) and the company
+# register (JAR) on the JAR code all three pipelines mint into the legal-entity IRI. Contract
+# queries are pinned to contracts concluded between 2025-10-19 and 2026-10-19 — the window the
+# procurement dataset held when the story was written. The Sodra figures are the latest month
+# loaded (2026-08 at writing; employers.trig is replaced on each harvest, so the headcounts move
+# with it — the text names the month). Needs the procurement, employment and full JAR datasets
+# loaded. Links in the text are relative to this document (stories/milijonai-imonems-be-darbuotoju/).
+
+<> a dh:Item ;
+    dct:title "Milijonai įmonėms be darbuotojų"@lt, "Millions for companies with no staff"@en ;
+    dct:description "48 tiekėjai per metus laimėjo viešųjų pirkimų sutarčių už 193 mln. Eur, Sodrai deklaruodami ne daugiau kaip tris apdraustuosius: projektinės bendrovės, perpardavėjai, konsorciumų nariai — ir kelios įmonės, apie kurias verta paklausti pirkėjų."@lt, "48 suppliers won €193M of public contracts in a year while reporting at most three insured persons to Sodra: project companies, resellers, consortium members — and a few firms worth asking the buyers about."@en ;
+    foaf:primaryTopic <#this> ;
+    rdf:_1 <#lede> ;
+    rdf:_2 <#bands-intro> ;
+    rdf:_3 <#bands-block> ;
+    rdf:_4 <#suppliers-intro> ;
+    rdf:_5 <#suppliers-block> ;
+    rdf:_6 <#ppp-intro> ;
+    rdf:_7 <#resellers-intro> ;
+    rdf:_8 <#buses-intro> ;
+    rdf:_9 <#contracts-block> ;
+    rdf:_10 <#limits-intro> ;
+    rdf:_11 <#method> .
+
+# dct:title, not (only) schema:headline: LDH labels resources from dct:title / rdfs:label /
+# skos:prefLabel etc. and the children listing renders this article — without a label
+# property it falls back to the URI fragment ("this").
+<#this> a schema:Article ;
+    dct:title "Milijonai įmonėms be darbuotojų"@lt, "Millions for companies with no staff"@en ;
+    dct:description "48 tiekėjai per metus laimėjo viešųjų pirkimų sutarčių už 193 mln. Eur, Sodrai deklaruodami ne daugiau kaip tris apdraustuosius: projektinės bendrovės, perpardavėjai, konsorciumų nariai — ir kelios įmonės, apie kurias verta paklausti pirkėjų."@lt, "48 suppliers won €193M of public contracts in a year while reporting at most three insured persons to Sodra: project companies, resellers, consortium members — and a few firms worth asking the buyers about."@en ;
+    schema:headline "Milijonai įmonėms be darbuotojų"@lt ;
+    schema:datePublished "2026-10-25"^^xsd:date ;
+    schema:inLanguage "lt" .
+
+<#lede> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <p class="lede">Per metus iki <a href="../../calendar/2026/10/19/">2026-10-19</a> 1 102 tiekėjai sudarė viešųjų pirkimų sutarčių už milijoną eurų ar daugiau kiekvienas. Sujungus <a href="../../procurement-contracts/">sutartis</a> su <a href="../../employment/">Sodros draudėjų duomenimis</a> ir <a href="../../legal-entities/">Juridinių asmenų registru</a> matyti, kad <strong>48 iš jų 2026 m. rugpjūtį Sodrai deklaravo ne daugiau kaip tris apdraustuosius</strong>, o 7 — nė vieno. Šiems 55 tiekėjams tenka 665 sutartys už 206 mln. Eur.</p>
+        <p>Įmonė be darbuotojų nėra pažeidimas. Dalis šių bendrovių — viešojo ir privataus sektorių partnerystės projektinės įmonės, kurios tik laiko sutartį, o stato ir valdo rangovai; dalis — konsorciumų nariai, kuriems registras priskiria visą bendros sutarties vertę; dalis — prekių tiekėjai, kurių prekes gamina ir veža kiti. Bet lentelė kelia klausimą, į kurį atsakyti turėtų pirkėjas: kas iš tikrųjų atliks darbą, kurį valstybė perka iš įmonės su vienu žmogumi?</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#bands-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Kam atitenka milijoninės sutartys</h2>
+        <p>Iš 9,3 mlrd. Eur, kuriuos per metus pasidalijo milijoninių sutarčių tiekėjai, 8,5 mlrd. Eur sudarė įmonės su daugiau kaip dešimčia apdraustųjų, 648 mln. Eur — su 4–10, 193 mln. Eur — su 1–3, ir 13 mln. Eur — tiekėjai, kurių Sodros duomenyse apskritai nėra (užsienio įmonės be darbuotojų Lietuvoje, ką tik įsteigtos bendrovės). Skaičiai — pagal tiekėjo paskutinį Sodrai deklaruotą mėnesį.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#bands-block> a ldh:Object ;
+    rdf:value <#bands> .
+
+<#bands> a ldh:ResultSetChart ;
+    dct:title "Milijoninių tiekėjų sutarčių vertė pagal apdraustųjų skaičių (sutartys 2025-10-19 – 2026-10-19, Sodra — paskutinis mėnuo)"@lt, "Contract value of suppliers with ≥ €1M by their insured headcount (contracts 2025-10-19 – 2026-10-19, Sodra's latest month)"@en ;
+    spin:query <#bands-query> ;
+    ldh:chartType ac:BarChart ;
+    ldh:categoryVarName "apdraustieji" ;
+    ldh:seriesVarName "suma_eur" .
+
+<#bands-query> a sp:Select ;
+    dct:title "Tiekėjų, per metus sudariusių sutarčių už ≥ 1 mln. Eur, sutarčių vertė pagal Sodrai deklaruotų apdraustųjų skaičių"@lt, "Contract value of suppliers with ≥ €1M of contracts in a year, by the insured headcount reported to Sodra"@en ;
+    sp:text """PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Suppliers whose contracts in the window sum to at least EUR 1M, banded by the insured count
+# in their Sodra observation (the employer's latest reported month); suppliers without an
+# observation form their own band. The band labels sort by their leading letter.
+SELECT ?apdraustieji (COUNT(?supplier) AS ?tiekejai) (SUM(?contracts) AS ?sutartys) (SUM(?total) AS ?suma_eur)
+WHERE
+{
+    {
+        SELECT ?supplier (COUNT(DISTINCT ?contract) AS ?contracts) (SUM(?amount) AS ?total)
+        WHERE
+        {
+            GRAPH ?contractGraph
+            {
+                ?contract a epo:Contract ;
+                    epo:bindsContractor ?contractor ;
+                    epo:hasContractValue ?value ;
+                    epo:hasContractConclusionDate ?concluded .
+                ?contractor epo:playedBy ?supplier .
+                ?value epo:hasAmountValue ?amount .
+            }
+            FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+        }
+        GROUP BY ?supplier
+        HAVING (SUM(?amount) >= 1000000)
+    }
+    OPTIONAL { GRAPH ?employerGraph { ?observation ltlod:employer ?supplier ; ltlod:insuredCount ?insured } }
+    BIND(COALESCE(IF(?insured <= 3, "a) 1–3", IF(?insured <= 10, "b) 4–10", "c) 11 ir daugiau")), "d) Sodros duomenų nėra") AS ?apdraustieji)
+}
+GROUP BY ?apdraustieji
+ORDER BY ?apdraustieji""" .
+
+<#suppliers-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>48 tiekėjai su 1–3 apdraustaisiais</h2>
+        <p>Lentelėje — kiekvienas tiekėjas, kurio sutartys per metus viršija 1 mln. Eur, o Sodrai deklaruotų apdraustųjų paskutinį mėnesį ne daugiau kaip trys: įsteigimo data, apdraustieji, sutarčių ir pirkėjų skaičius, bendra vertė ir kiek iš sutarčių yra bendros su kitais tiekėjais (konsorciumas — tada vertė priskirta visiems jos nariams). Vieno pirkėjo ir vienos sutarties įmonės dažniausiai yra projektinės; daug pirkėjų su mažu kolektyvu — perpardavėjai.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#suppliers-block> a ldh:Object ;
+    rdf:value <#suppliers> .
+
+<#suppliers> a ldh:ResultSetChart ;
+    dct:title "Tiekėjai su ≥ 1 mln. Eur sutarčių ir ≤ 3 apdraustaisiais (sutartys 2025-10-19 – 2026-10-19)"@lt, "Suppliers with ≥ €1M of contracts and ≤ 3 insured persons (contracts 2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#suppliers-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "tiekejas" ;
+    ldh:seriesVarName "isteigta" ;
+    ldh:seriesVarName "apdraustieji" ;
+    ldh:seriesVarName "sutartys" ;
+    ldh:seriesVarName "pirkejai" ;
+    ldh:seriesVarName "suma_eur" ;
+    ldh:seriesVarName "bendros" .
+
+<#suppliers-query> a sp:Select ;
+    dct:title "Tiekėjai, per metus sudarę viešųjų pirkimų sutarčių už ≥ 1 mln. Eur ir Sodrai deklaravę ne daugiau kaip 3 apdraustuosius"@lt, "Suppliers with ≥ €1M of public contracts in a year that report at most 3 insured persons to Sodra"@en ;
+    sp:text """PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX schema: <https://schema.org/>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Per supplier: its contracts in the window (count, distinct buyers, summed value, and how many
+# of them bind more than one contractor), its JAR founding date and the insured count of its
+# Sodra observation. The founding date comes from the JAR legal-entity document.
+SELECT ?tiekejas ?isteigta ?apdraustieji ?sutartys ?pirkejai ?suma_eur ?bendros
+WHERE
+{
+    {
+        SELECT ?supplier (COUNT(DISTINCT ?contract) AS ?sutartys) (COUNT(DISTINCT ?buyer) AS ?pirkejai)
+            (SUM(?amount) AS ?suma_eur) (COUNT(DISTINCT ?shared) AS ?bendros)
+        WHERE
+        {
+            # DISTINCT: a contract with several co-contractors would otherwise repeat its amount
+            # once per co-contractor (?shared is the same contract on every such row).
+            SELECT DISTINCT ?supplier ?contract ?buyer ?amount ?shared
+            WHERE
+            {
+                GRAPH ?contractGraph
+                {
+                    ?contract a epo:Contract ;
+                        epo:bindsContractor ?contractor ;
+                        epo:bindsBuyer ?buyerRole ;
+                        epo:hasContractValue ?value ;
+                        epo:hasContractConclusionDate ?concluded .
+                    ?contractor epo:playedBy ?supplier .
+                    ?buyerRole epo:playedBy ?buyer .
+                    ?value epo:hasAmountValue ?amount .
+                    OPTIONAL { ?contract epo:bindsContractor ?other FILTER(?other != ?contractor) }
+                }
+                FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+                BIND(IF(BOUND(?other), ?contract, ?undef) AS ?shared)
+            }
+        }
+        GROUP BY ?supplier
+        HAVING (SUM(?amount) >= 1000000)
+    }
+    GRAPH ?employerGraph { ?observation ltlod:employer ?supplier ; ltlod:insuredCount ?apdraustieji }
+    FILTER(?apdraustieji <= 3)
+    GRAPH ?supplierGraph
+    {
+        ?supplier skos:prefLabel ?tiekejas .
+        OPTIONAL { ?supplier schema:foundingDate ?isteigta }
+    }
+}
+ORDER BY DESC(?suma_eur)""" .
+
+<#ppp-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Joniškio baseinas: įmonė, įsteigta prieš du mėnesius</h2>
+        <p>Didžiausia lentelės sutartis — <a href="../../procurement-contracts/2007891446/">26,7 mln. Eur</a> <a href="../../legal-entities/288712070/">Joniškio rajono savivaldybės</a> partnerystės sutartis dėl universalios sporto salės ir baseino komplekso statybos ir paslaugų, pasirašyta <a href="../../calendar/2025/11/24/">2025-11-24</a> su dviem bendrovėmis: <a href="../../legal-entities/307454987/">UAB „Joniškio projektas“</a>, įregistruota <a href="../../calendar/2025/09/30/">2025-09-30</a> — mažiau nei du mėnesiai prieš sutartį, — ir <a href="../../legal-entities/304950444/">UAB „Partnerystės projektai penki“</a> (2018 m.). Abi Sodrai deklaruoja po vieną apdraustąjį. Tai įprasta viešojo ir privataus sektorių partnerystės struktūra: projektinė bendrovė pasirašo 15–25 metų sutartį, o darbus atlieka jos akcininkai ir subrangovai. Kas yra tie akcininkai, viešas Juridinių asmenų registras nerodo — tai pirmas klausimas, kurį savivaldybei turėtų užduoti jos gyventojai.</p>
+        <p>Panašiai atrodo <a href="../../legal-entities/304214232/">„Elektra ir Co“</a>: vienas apdraustasis ir trys <a href="../../legal-entities/304151376/">„Energijos skirstymo operatoriaus“</a> preliminariosios sutartys po 6,05 mln. Eur dėl elektros tinklo projektavimo, įrengimo ir avarinių darbų Panevėžio regione (<a href="../../procurement-contracts/2007920370/">2025-12-18</a>, <a href="../../procurement-contracts/2007920399/">2025-12-18</a>, <a href="../../procurement-contracts/2007989274/">2026-02-06</a>). Preliminariosios sutarties vertė — viršutinė riba, ne užsakymai, bet avarinius darbus elektros tinkle su vienu darbuotoju neatliksi. Dar vienas pavyzdys — <a href="../../legal-entities/304839554/">UAB „Igra“</a> (trys apdraustieji), kuriai priskirta <a href="../../procurement-contracts/2008087666/">9,15 mln. Eur</a> <a href="../../legal-entities/188764867/">Kauno miesto savivaldybės</a> archeologinių tyrimų sutartis — tačiau ją pasirašė penkių tiekėjų konsorciumas, tarp jų Lietuvos istorijos institutas, ir vertė registre priskirta visiems penkiems. Stulpelis „bendros“ lentelėje tokius atvejus ir rodo.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#resellers-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>261 sutartis, 181 pirkėjas, vienas apdraustasis</h2>
+        <p>Kitas lentelės kraštas — <a href="../../legal-entities/304909383/">UAB „Lambda LT“</a>: 2018 m. įsteigta maisto produktų tiekėja, per metus pasirašiusi <strong>261 sutartį su 181 pirkėju</strong> — mokyklomis, darželiais, ligoninėmis, globos namais — už 16,5 mln. Eur, o <a href="../../employment/304909383/">Sodrai</a> 2026 m. rugpjūtį deklaravusi vieną apdraustąjį (per metus vidutiniškai du). Didžiausias jos klientas — <a href="../../legal-entities/304740061/">Gynybos resursų agentūra</a>: <a href="../../procurement-contracts/2007934064/">2,0 mln. Eur</a> žuvies filė ir kiaušinių, <a href="../../procurement-contracts/2007999038/">1,3 mln. Eur</a> jogurtų, <a href="../../procurement-contracts/2007887595/">1,0 mln. Eur</a> riešutų ir aliejų kariuomenės maitinimui. Tiekti maistą 181 įstaigai visoje Lietuvoje su vienu darbuotoju galima tik perparduodant kitų gamintojų ir vežėjų paslaugas — kas jie, pirkimų dokumentai nerodo.</p>
+        <p>Tą patį modelį rodo <a href="../../legal-entities/125816457/">„Teksnija“</a> (trys apdraustieji, 13 sutarčių už 8,6 mln. Eur — <a href="../../procurement-contracts/2008176758/">batai policijai</a>, <a href="../../procurement-contracts/2008178840/">batai</a> ir <a href="../../procurement-contracts/2008090913/">marškinėliai ugniagesiams</a>), <a href="../../legal-entities/301245735/">„Kristameda“</a> (trys apdraustieji, septynios sutartys už 5,3 mln. Eur — traumatologiniai implantai ligoninėms) ir 2024 m. balandį įsteigta <a href="../../legal-entities/306725364/">„Noatech“</a>, kuri po dvejų metų veiklos su trimis apdraustaisiais pasirašė <a href="../../procurement-contracts/2008065773/">3,9 mln. Eur</a> reagentų sutartį su <a href="../../legal-entities/135163499/">Kauno klinikomis</a> ir <a href="../../procurement-contracts/2008227520/">0,9 mln. Eur</a> DNR tyrimų komplektų sutartį su Policijos departamentu.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#buses-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Vilniaus autobusai iš dviejų dviejų žmonių įmonių</h2>
+        <p><a href="../../legal-entities/302683277/">„Vilniaus viešasis transportas“</a> autobusus nuomojasi iš dviejų 2020 m. įsteigtų bendrovių, kurių kiekviena Sodrai deklaruoja du apdraustuosius: <a href="../../legal-entities/305589655/">UAB „Lustis“</a> <a href="../../calendar/2026/09/09/">2026-09-09</a> pasirašė <a href="../../procurement-contracts/2008235108/">4,36 mln. Eur</a> vandeniliu varomų autobusų nuomos sutartį, <a href="../../legal-entities/305639752/">MB „Milmanta“</a> — dvi suslėgtomis dujomis varomų autobusų nuomos sutartis už <a href="../../procurement-contracts/2007958766/">1,2</a> ir <a href="../../procurement-contracts/2008165851/">2,4 mln. Eur</a>. „Lustis“ be to pardavė naudotus gaisrinius automobilius Zarasų, Akmenės ir Ukmergės ugniagesiams ir miesto autobusus Panevėžiui. Transporto nuoma su dviem darbuotojais įmanoma — finansuoja bankas, prižiūri gamintojas, — bet 7,9 mln. Eur viešųjų lėšų per metus dviem mikroįmonėms iš vieno pirkėjo yra tas skaičius, dėl kurio verta atsiversti pirkimų dokumentus. Lentelėje — visos lentelės tiekėjų sutartys nuo 1 mln. Eur.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#contracts-block> a ldh:Object ;
+    rdf:value <#contracts> .
+
+<#contracts> a ldh:ResultSetChart ;
+    dct:title "Tiekėjų su ≤ 3 apdraustaisiais sutartys nuo 1 mln. Eur (2025-10-19 – 2026-10-19)"@lt, "Contracts of ≥ €1M held by suppliers with ≤ 3 insured persons (2025-10-19 – 2026-10-19)"@en ;
+    spin:query <#contracts-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "sutartis" ;
+    ldh:seriesVarName "tiekejas" ;
+    ldh:seriesVarName "pirkejas" ;
+    ldh:seriesVarName "data" ;
+    ldh:seriesVarName "suma_eur" ;
+    ldh:seriesVarName "tiekeju" .
+
+<#contracts-query> a sp:Select ;
+    dct:title "Viešųjų pirkimų sutartys nuo 1 mln. Eur, kurių tiekėjas Sodrai deklaruoja ne daugiau kaip 3 apdraustuosius"@lt, "Public contracts of ≥ €1M whose contractor reports at most 3 insured persons to Sodra"@en ;
+    sp:text """PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX epo:    <http://data.europa.eu/a4g/ontology#>
+PREFIX rov:    <http://www.w3.org/ns/regorg#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Each contract of at least EUR 1M in the window with a contractor whose Sodra observation
+# reports at most 3 insured persons; ?tiekeju counts the contract's contractors, so a value
+# shared by a consortium is recognisable. The contract is projected as a resource, so LDH
+# renders its title as a link to the contract document.
+SELECT ?sutartis ?tiekejas ?pirkejas (?concluded AS ?data) (?amount AS ?suma_eur) ?tiekeju
+WHERE
+{
+    {
+        SELECT ?sutartis (COUNT(DISTINCT ?anyContractor) AS ?tiekeju)
+        WHERE
+        {
+            GRAPH ?contractGraph
+            {
+                ?sutartis a epo:Contract ;
+                    epo:bindsContractor ?anyContractor ;
+                    epo:hasContractValue ?value ;
+                    epo:hasContractConclusionDate ?concluded .
+                ?value epo:hasAmountValue ?amount .
+            }
+            FILTER(?amount >= 1000000)
+            FILTER(?concluded >= "2025-10-19"^^xsd:date && ?concluded <= "2026-10-19"^^xsd:date)
+        }
+        GROUP BY ?sutartis
+    }
+    GRAPH ?contractGraph
+    {
+        ?sutartis epo:bindsContractor ?contractor ;
+            epo:bindsBuyer ?buyerRole ;
+            epo:hasContractValue ?value ;
+            epo:hasContractConclusionDate ?concluded .
+        ?contractor epo:playedBy ?supplier .
+        ?buyerRole epo:playedBy ?buyer .
+        ?value epo:hasAmountValue ?amount .
+    }
+    GRAPH ?employerGraph { ?observation ltlod:employer ?supplier ; ltlod:insuredCount ?insured }
+    FILTER(?insured <= 3)
+    GRAPH ?supplierGraph { ?supplier skos:prefLabel ?tiekejas }
+    OPTIONAL { GRAPH ?buyerGraph { ?buyer rov:legalName ?pirkejas FILTER(LANG(?pirkejas) = "lt") } }
+}
+ORDER BY DESC(?amount)""" .
+
+<#limits-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Ko skaičiai nerodo</h2>
+        <p>Sodros apdraustieji — tik įmonės darbuotojai Lietuvoje pagal darbo sutartis: subrangovai, kitų grupės įmonių personalas, užsienyje įdarbinti ar savarankiškai dirbantys žmonės į skaičių nepatenka. Užsienio įmonės ir jų filialai Sodrai dažnai nedeklaruoja nieko, todėl lentelėje jų nėra arba jie patenka į „duomenų nėra“ stulpelį. Darbo užmokesčio Sodra mažoms įmonėms neskelbia. Sutarties vertė — pasirašyta suma, preliminariosioms sutartims — maksimali; konsorciumo sutarties vertė priskirta visiems nariams. Pirkimų rinkinys apima 12 mėnesių ir sutartis nuo 10 tūkst. Eur be pakeitimų. Visa tai reiškia, kad lentelė yra atrankos, ne išvadų įrankis: ji nurodo, kur pažiūrėti, o atsakymai yra pirkimo dokumentuose ir įmonių metinėse ataskaitose.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#method> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Apie duomenis</h2>
+        <p>Šaltiniai: Viešųjų pirkimų tarnybos CVP IS <a href="../../procurement-contracts/">sutartys</a> (sudarytos per 12 mėnesių iki 2026-10-19, nuo 10 tūkst. Eur, be sutarčių pakeitimų), <a href="../../employment/">Sodros atviri draudėjų duomenys</a> (kiekvieno draudėjo paskutinis deklaruotas mėnuo — rašant 2026 m. rugpjūtis — ir 12 mėnesių vidurkiai; surinkti 2026-10-20) ir <a href="../../legal-entities/">Juridinių asmenų registras</a> (pavadinimas, teisinė forma, įregistravimo data; 2026-10-20). Visi trys šaltiniai sujungti pagal juridinio asmens kodą — vardų lyginimo čia nėra.</p>
+        <p>Sutarčių lentelės — gyvos SPARQL užklausos, pririštos prie 2025-10-19 – 2026-10-19 sudarytų sutarčių; Sodros duomenys — naujausi įkelti, todėl atnaujinus juos apdraustųjų skaičiai lentelėse pasikeis, o tekste lieka 2026 m. rugpjūčio. Visas užklausas galite vykdyti ir keisti <a href="../../sparql">SPARQL</a> sąsajoje.</p>
+    </div>"""^^rdf:XMLLiteral .

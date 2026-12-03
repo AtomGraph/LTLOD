@@ -473,6 +473,17 @@ Daugiau klausimų, į kuriuos duomenys jau atsako (visi su užklausomis ir pilna
 
 Turto deklaracijų pjūviai pagal partiją, kadencijos pokyčius, turtą užsienyje ir dalyvavimą
 balsavimuose — duomenų istorijoje „Seimo turtas 2024“ (`app/stories/seimo-turtas-2024.ttl`).
+Politikų deklaruotos įmonės, laimėjusios viešųjų pirkimų sutarčių — kas, kam ir kada, su deklaracijų
+datomis — istorijoje „Politikų įmonės viešuosiuose pirkimuose“
+(`app/stories/politiku-imones-pirkimuose.ttl`); naujausią istoriją pristato pradinio puslapio hero blokas.
+Dar trys istorijos sujungia po du–tris rinkinius: „Lobistai ir balsavimai“
+(`app/stories/lobistai-ir-balsavimai.ttl` — lobistų deklaruoti pokalbiai su Seimo nariais dėl
+konkrečių projektų ir tų narių balsai po pokalbio; reikia įkeltų balsavimų ir projektų),
+„2008-ųjų rinkimų rėmėjai šiandienos pirkimuose“ (`app/stories/rinkimu-remejai-pirkimuose.ttl` —
+iki 2012 m. kampanijoms aukojusios įmonės, kurios dabar yra pirkimų tiekėjos, ir jų dalis „Via Lietuva“
+sutartyse) ir „Milijonai įmonėms be darbuotojų“ (`app/stories/milijonai-imonems-be-darbuotoju.ttl` —
+milijoninių sutarčių tiekėjai su ne daugiau kaip trimis Sodros apdraustaisiais; reikia pirkimų,
+Sodros ir viso JAR rinkinių).
 
 ## Ateities darbai
 

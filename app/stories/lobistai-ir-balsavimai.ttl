@@ -1,0 +1,207 @@
+@prefix dh:     <https://w3id.org/atomgraph/linkeddatahub/document-hierarchy#> .
+@prefix ldh:    <https://w3id.org/atomgraph/linkeddatahub#> .
+@prefix ac:     <https://w3id.org/atomgraph/client#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix dct:    <http://purl.org/dc/terms/> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+@prefix sp:     <http://spinrdf.org/sp#> .
+@prefix spin:   <http://spinrdf.org/spin#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# A data story (see app/stories.ttl): VTEK's lobbying register (SKAIDRIS) joined with the Seimas
+# bills, plenary agenda items and roll-call votes. A lobbying declaration names the bill it was
+# about (ltlod:draftAct) and the official contacted (ltlod:contact -> ltlod:influencedPerson, a
+# name-and-office match to persons/); the votes reach the bill through the agenda item they were
+# held on (vote -> schema:superEvent -> eli-dl:involved_work). Every query is pinned to lobbying
+# contacts and votes on or before 2026-10-21, the SKAIDRIS harvest date, so the figures in the text
+# stay what the tables show as the datasets grow. Needs the opt-in votes and bills loaded
+# (make -C etl/seimas votes bills). Links in the text are relative to this document
+# (stories/lobistai-ir-balsavimai/).
+
+<> a dh:Item ;
+    dct:title "Lobistai ir balsavimai"@lt, "Lobbyists and votes"@en ;
+    dct:description "19 lobistų deklaravo kalbėję su 26 Seimo nariais apie 26 konkrečius įstatymų projektus; sujungus su balsavimų protokolais matyti, kaip tie Seimo nariai paskui balsavo."@lt, "19 lobbyists declared contacts with 26 Seimas members about 26 specific bills; joined with the roll-call records, the data shows how those members then voted."@en ;
+    foaf:primaryTopic <#this> ;
+    rdf:_1 <#lede> ;
+    rdf:_2 <#pairs-intro> ;
+    rdf:_3 <#pairs-block> ;
+    rdf:_4 <#electricity-intro> ;
+    rdf:_5 <#split-intro> ;
+    rdf:_6 <#sanctions-intro> ;
+    rdf:_7 <#tax-intro> ;
+    rdf:_8 <#members-block> ;
+    rdf:_9 <#limits-intro> ;
+    rdf:_10 <#method> .
+
+# dct:title, not (only) schema:headline: LDH labels resources from dct:title / rdfs:label /
+# skos:prefLabel etc. and the children listing renders this article — without a label
+# property it falls back to the URI fragment ("this").
+<#this> a schema:Article ;
+    dct:title "Lobistai ir balsavimai"@lt, "Lobbyists and votes"@en ;
+    dct:description "19 lobistų deklaravo kalbėję su 26 Seimo nariais apie 26 konkrečius įstatymų projektus; sujungus su balsavimų protokolais matyti, kaip tie Seimo nariai paskui balsavo."@lt, "19 lobbyists declared contacts with 26 Seimas members about 26 specific bills; joined with the roll-call records, the data shows how those members then voted."@en ;
+    schema:headline "Lobistai ir balsavimai"@lt ;
+    schema:datePublished "2026-10-25"^^xsd:date ;
+    schema:inLanguage "lt" .
+
+<#lede> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <p class="lede">Lobistinė veikla Lietuvoje legali ir vieša: registruoti lobistai VTEK sistemoje SKAIDRIS deklaruoja, su kuo kalbėjo, kurio kliento vardu ir dėl kurio teisės akto projekto, o Seimo nariai pildo savo „patirtos įtakos“ deklaracijas. Atskirai skelbiami ir Seimo vardiniai balsavimai. Sujungus <a href="../../lobbying-declarations/">lobistinės veiklos deklaracijas</a> su <a href="../../organizations/lietuvos-respublikos-seimas/bills/">įstatymų projektais</a> ir <a href="../../organizations/lietuvos-respublikos-seimas/votes/">balsavimais</a> pirmą kartą galima pamatyti abi puses vienoje lentelėje: lobistas, klientas, Seimo narys, projektas — ir kaip tas Seimo narys dėl to projekto balsavo po pokalbio.</p>
+        <p>Iš 2 271 deklaracijos 388 nurodo konkretų Seimo įstatymo projektą, 159 iš jų — ir konkretų Seimo narį (76 skirtingus). Dėl 26 projektų Seimas po lobisto kontakto balsavo šioje kadencijoje: <strong>19 lobistų, 26 Seimo nariai, 36 deklaruoti pokalbiai, 114 balsavimų</strong> ir 123 asmeniniai balsai iki <a href="../../calendar/2026/10/21/">2026-10-21</a>. Tai ne pažeidimų sąrašas: deklaruotas pokalbis yra būtent tai, ko įstatymas reikalauja. Lentelė rodo, ar deklaruotą poziciją lydėjo balsas — arba jo nebuvo.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#pairs-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Kas su kuo kalbėjo ir kaip balsavo</h2>
+        <p>Viena eilutė — vienas deklaruotas pokalbis (lobistas, data, Seimo narys, projektas) ir visi to Seimo nario balsai dėl to projekto po pokalbio dienos: už, prieš, susilaikė. Dėl vieno projekto balsuojama daug kartų — pateikimas, svarstymas, pataisos, priėmimas — todėl skaičiai gali būti dideli. Lobistas ir Seimo narys tą patį pokalbį deklaruoja atskirai (skaidrumo deklaracija LSD ir patirtos įtakos deklaracija LID); čia jie sujungti į vieną eilutę. Stulpelis „klientas“ — iš lobisto deklaracijos; kai jos nėra, langelis tuščias.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#pairs-block> a ldh:Object ;
+    rdf:value <#pairs> .
+
+<#pairs> a ldh:ResultSetChart ;
+    dct:title "Deklaruoti lobistų pokalbiai su Seimo nariais ir balsai dėl to projekto po pokalbio (iki 2026-10-21)"@lt, "Declared lobbying contacts with Seimas members and their votes on the bill after the contact (to 2026-10-21)"@en ;
+    spin:query <#pairs-query> ;
+    ldh:chartType ac:Table ;
+    ldh:categoryVarName "lobistas" ;
+    ldh:seriesVarName "klientas" ;
+    ldh:seriesVarName "data" ;
+    ldh:seriesVarName "seimo_narys" ;
+    ldh:seriesVarName "projektas" ;
+    ldh:seriesVarName "uz" ;
+    ldh:seriesVarName "pries" ;
+    ldh:seriesVarName "susilaike" .
+
+<#pairs-query> a sp:Select ;
+    dct:title "Lobistų deklaruoti pokalbiai su Seimo nariais dėl įstatymų projektų ir tų narių balsai po pokalbio"@lt, "Lobbyists' declared contacts with Seimas members about bills and those members' votes after the contact"@en ;
+    sp:text """PREFIX dct:    <http://purl.org/dc/terms/>
+PREFIX eli-dl: <http://data.europa.eu/eli/eli-draft-legislation-ontology#>
+PREFIX foaf:   <http://xmlns.com/foaf/0.1/>
+PREFIX schema: <https://schema.org/>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# One row per declared contact (lobbyist, date, member, bill): the LSD (lobbyist's) and LID
+# (official's) declarations of the same contact collapse into it, the client taken from the
+# one that names it. Votes are the plenary votes held on the bill's agenda items on or after
+# the contact, counted by the member's choice.
+SELECT ?lobistas (SAMPLE(?client) AS ?klientas) (?lobbied AS ?data) ?seimo_narys (?billNumber AS ?projektas)
+    (COUNT(DISTINCT ?favor) AS ?uz) (COUNT(DISTINCT ?against) AS ?pries) (COUNT(DISTINCT ?abstain) AS ?susilaike)
+WHERE
+{
+    GRAPH ?declarationGraph
+    {
+        ?declaration ltlod:draftAct ?bill ;
+            ltlod:activityDate ?lobbied ;
+            ltlod:lobbyist ?lobbyist ;
+            ltlod:contact ?contact .
+        ?contact ltlod:influencedPerson ?person .
+        OPTIONAL { ?declaration ltlod:clientName ?client }
+    }
+    FILTER(?lobbied <= "2026-10-21"^^xsd:date)
+    GRAPH ?itemGraph { ?item eli-dl:involved_work ?bill }
+    GRAPH ?voteGraph
+    {
+        ?vote schema:superEvent ?item ;
+            eli-dl:activity_date ?voted ;
+            ?choice ?person .
+    }
+    FILTER(?voted >= ?lobbied && ?voted <= "2026-10-21"^^xsd:date)
+    FILTER(?choice IN (eli-dl:had_voter_favor, eli-dl:had_voter_against, eli-dl:had_voter_abstention))
+    BIND(IF(?choice = eli-dl:had_voter_favor, ?vote, ?undef) AS ?favor)
+    BIND(IF(?choice = eli-dl:had_voter_against, ?vote, ?undef) AS ?against)
+    BIND(IF(?choice = eli-dl:had_voter_abstention, ?vote, ?undef) AS ?abstain)
+    GRAPH ?lobbyistGraph { ?lobbyist foaf:name ?lobistas }
+    GRAPH ?personGraph { ?person foaf:name ?seimo_narys }
+    GRAPH ?billGraph { ?bill dct:identifier ?billNumber }
+}
+GROUP BY ?lobistas ?lobbied ?seimo_narys ?billNumber
+ORDER BY DESC(?lobbied) ?lobistas""" .
+
+<#electricity-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Du eurai sąskaitoje: „Investors' Forum“ ir Elektros energetikos įstatymas</h2>
+        <p>Užsienio investuotojų asociacija <a href="../../lobbyists/LOB-JA-2021-0015/">„Investors' Forum“</a> <a href="../../calendar/2026/06/17/">2026-06-17</a> <a href="../../lobbying-declarations/LSD-2026-00334/">deklaravo</a> pokalbį su <a href="../../persons/47856/">Sauliumi Bucevičiumi</a>, o <a href="../../calendar/2026/06/19/">birželio 19 d.</a> — <a href="../../lobbying-declarations/LSD-2026-00338/">su</a> <a href="../../persons/84619/">Luku Savicku</a>. Abiejų tikslas įrašytas tiesiai: atsisakyti <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-1089/">Elektros energetikos įstatymo pataisų projekte (XVP-1089)</a> numatytos fiksuotos 2 Eur per mėnesį ribos buitinių vartotojų mokesčiams, paliekant tik reikalavimą, kad mokesčiai būtų pagrįsti sąnaudomis. Po savaitės, <a href="../../calendar/2026/06/25/">birželio 25 d.</a>, projektas svarstytas (trys balsavimai), <a href="../../calendar/2026/07/07/">liepos 7 d.</a> — <a href="../../organizations/lietuvos-respublikos-seimas/votes/-59898/">priimtas</a> 74 balsais prieš 3 (14 susilaikė). L. Savickas balsavo „už“ visuose keturiuose balsavimuose, S. Bucevičius — abiejuose, kuriuose dalyvavo. Ar galutiniame tekste 2 Eur riba išliko, iš šių duomenų nematyti — balsavimų protokolai rodo balsą dėl projekto, ne dėl atskiros jo nuostatos; tai pirmas klausimas, kurį lentelė kelia, bet neatsako.</p>
+        <p>Panašus vaizdas <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-397/">Geležinkelių transporto kodekso pataisose</a>: lobistas <a href="../../lobbyists/LOB-FA-2018-0028/">Arnas Neverauskas</a> Geležinkelių paslaugų įmonių asociacijos vardu <a href="../../calendar/2025/06/02/">2025-06-02</a> kalbėjo su <a href="../../persons/79153/">Agne Širinskiene</a> ir <a href="../../persons/90940/">Giedre Balčytyte</a>. <a href="../../calendar/2025/06/30/">Birželio 30 d.</a> kodeksas <a href="../../organizations/lietuvos-respublikos-seimas/votes/-56422/">priimtas</a> 79 balsais už, 1 prieš, 7 susilaikius. Tas vienas balsas „prieš“ — G. Balčytytės, kuri svarstymo metu dar susilaikė; A. Širinskienė balsavo už. Ar prieš kodeksą buvo nusiteikusi ir asociacija, deklaracija nesako — joje įrašyta tik „geresnis geležinkelių transportas, projekto atitiktis Viešojo administravimo įstatymui“.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#split-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Du lobistai, vienas Seimo narys, priešingos pozicijos</h2>
+        <p><a href="../../organizations/lietuvos-respublikos-seimas/bills/XIVP-4241/">Alternatyviųjų degalų įstatymo pataisos (XIVP-4241)</a> — retas atvejis, kai dėl to paties projekto tą patį Seimo narį pasiekė dvi priešingos pozicijos. <a href="../../lobbyists/LOB-FA-2017-0026/">Vytautas Kisielius</a> Atsinaujinančių degalų asociacijos FUTURE FUEL vardu <a href="../../calendar/2025/03/27/">2025-03-27</a> pristatė <a href="../../persons/47571/">Linui Jonauskui</a> „galiojantį reglamentavimą palaikančią“ poziciją; <a href="../../calendar/2025/04/29/">balandžio 29 d.</a> <a href="../../lobbyists/LOB-FA-2018-0028/">Arnas Neverauskas</a> UAB „Neste Lietuva“ vardu tam pačiam Seimo nariui siūlė „lankstesnį“ RED III direktyvos perkėlimą degalų tiekėjams. L. Jonauskas — <a href="../../organizations/lietuvos-respublikos-seimas/org-units/14/">Aplinkos apsaugos komiteto</a> narys — <a href="../../calendar/2025/06/17/">birželio 17 d.</a> svarstymo balsavime (20 už, 33 prieš, 36 susilaikė) balsavo prieš, o <a href="../../calendar/2025/06/25/">birželio 25 d.</a> priėmimo balsavime (24–21–43) susilaikė.</p>
+        <p>Dar viena pora: <a href="../../lobbyists/LOB-JA-2021-0055/">Lietuvos karjerų asociacija</a> <a href="../../calendar/2026/03/14/">2026-03-14</a> dviem Aplinkos apsaugos komiteto nariams siūlė <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-1059/">Žemės gelmių įstatymo projekte</a> nustatyti 300 metrų normatyvinį atstumą tarp karjerų ir saugomų objektų. <a href="../../calendar/2026/06/04/">Birželio 4 d.</a> pateikimo balsavime (38 už, 0 prieš, 17 susilaikė) <a href="../../persons/90937/">Audrius Radvilavičius</a> balsavo už, <a href="../../persons/90932/">Alvydas Mockus</a> susilaikė.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#sanctions-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Sankcijų įstatymas ir „fizinių asmenų grupė“</h2>
+        <p>Daugiausia deklaruotų pokalbių su Seimo nariais dėl projektų, dėl kurių paskui balsuota, turi <a href="../../lobbyists/LOB-FA-2001-0009/">Romas Stumbrys</a> — šeši, su keturiais Seimo nariais. Trys iš jų — dėl <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-1171/">Ribojamųjų priemonių dėl karinės agresijos prieš Ukrainą įstatymo pataisų (XVP-1171)</a>, kuriomis griežtinamas kelionių į Rusiją ir Baltarusiją reguliavimas. Klientas deklaracijoje įrašytas kaip „Andrey Sokolov ir fizinių asmenų grupė“; tikslas — įstatyme nustatyti „nepriklausomų objektyvių priežasčių“ vykti į Rusiją ir Baltarusiją sąrašą, o vėliau — pavesti Vyriausybei jį parengti iki 2026 m. rugpjūčio 31 d. Pokalbiai: <a href="../../calendar/2026/03/17/">kovo 17 d.</a> ir <a href="../../calendar/2026/04/16/">balandžio 16 d.</a> su <a href="../../persons/79165/">Valiumi Ąžuolu</a> (<a href="../../organizations/lietuvos-respublikos-seimas/org-units/1070/">LVŽS frakcija</a>), <a href="../../calendar/2026/04/03/">balandžio 3 d.</a> — su <a href="../../persons/90933/">Karoliu Neimantu</a> (<a href="../../organizations/lietuvos-respublikos-seimas/org-units/1430/">„Nemuno aušros“ frakcija</a>).</p>
+        <p>Po kovo 17 d. dėl projekto balsuota vienuolika kartų; V. Ąžuolas dalyvavo dešimtyje balsavimų. <a href="../../calendar/2026/04/14/">Balandžio 14 d.</a> svarstyme jis penkis kartus balsavo prieš ir vieną — už; <a href="../../calendar/2026/04/23/">balandžio 23 d.</a> priėmime — du kartus už, du prieš, tarp jų ir paskutiniame, gausiausiame balsavime (<a href="../../organizations/lietuvos-respublikos-seimas/votes/-58673/">95 už, 1 prieš, 6 susilaikė</a>), kuriame K. Neimantas susilaikė. Kurie balsavimai buvo dėl pataisų, o kuris dėl viso įstatymo, balsavimų pavadinimai nesako; nuorodos veda į kiekvieno balsavimo protokolą lrs.lt.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#tax-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Mokesčių reforma: 36 balsavimai po vieno pokalbio</h2>
+        <p>Daugiausia balsavimų po pokalbio — 36 — tenka <a href="../../persons/73571/">Viktorui Fiodorovui</a> (<a href="../../organizations/lietuvos-respublikos-seimas/org-units/47/">Mišri Seimo narių grupė</a>) ir 2025 m. <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-436/">Gyventojų pajamų mokesčio įstatymo pataisoms (XVP-436)</a>, pagrindiniam mokesčių reformos projektui. <a href="../../calendar/2025/06/03/">2025-06-03</a> lobistas <a href="../../lobbyists/LOB-FA-2018-0038/">Mantas Zakarka</a> su juo kalbėjo dviejų klientų vardu: penkių advokatų kontorų („Ellex Valiūnas“, COBALT, „Sorainen“, TGS Baltic, Walless) — <a href="../../lobbying-declarations/LSD-2025-00303/">dėl nuosaikesnio pakeitimų taikymo laikotarpio</a>, ir Lietuvos draudimo brokerių įmonių asociacijos — <a href="../../lobbying-declarations/LSD-2025-00300/">dėl papildomo sveikatos draudimo apmokestinimo</a>. <a href="../../calendar/2025/06/16/">Birželio 16 d.</a> svarstyme ir <a href="../../calendar/2025/06/26/">birželio 26 d.</a> priėmime V. Fiodorovas balsavo 21 kartą už, 13 prieš, 2 susilaikė; galutiniame balsavime dėl įstatymo (78 už, 46 prieš) — prieš. Kiek iš 36 balsavimų lietė lobistų keltus klausimus, iš protokolų pavadinimų nematyti.</p>
+        <p>Kitame gale — projektai, dėl kurių balsas nieko nepasako: <a href="../../organizations/lietuvos-respublikos-seimas/bills/XVP-1022/">Įstatymo „Dėl užsieniečių teisinės padėties“ pataisos</a>, dėl kurių dviejų asociacijų vardu kalbėta su trimis Seimo nariais, <a href="../../calendar/2026/05/14/">2026-05-14</a> priimtos 84 balsais prieš 1 — už balsavo visi trys, kaip ir beveik visa salė. Lentelė žemiau rodo, kiek deklaruotų pokalbių tenka kiekvienam Seimo nariui.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#members-block> a ldh:Object ;
+    rdf:value <#members> .
+
+<#members> a ldh:ResultSetChart ;
+    dct:title "Seimo nariai pagal deklaruotus lobistų pokalbius dėl projektų, dėl kurių paskui balsuota (iki 2026-10-21)"@lt, "Seimas members by declared lobbying contacts about bills they then voted on (to 2026-10-21)"@en ;
+    spin:query <#members-query> ;
+    ldh:chartType ac:BarChart ;
+    ldh:categoryVarName "seimo_narys" ;
+    ldh:seriesVarName "pokalbiai" .
+
+<#members-query> a sp:Select ;
+    dct:title "Seimo nariai pagal deklaruotų lobistų pokalbių, po kurių jie balsavo dėl aptarto projekto, skaičių"@lt, "Seimas members by the number of declared lobbying contacts after which they voted on the bill discussed"@en ;
+    sp:text """PREFIX eli-dl: <http://data.europa.eu/eli/eli-draft-legislation-ontology#>
+PREFIX foaf:   <http://xmlns.com/foaf/0.1/>
+PREFIX schema: <https://schema.org/>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+PREFIX ltlod:  <http://linkeddata.lt/ns#>
+
+# Contacts counted as (lobbyist, date, bill) per member, so the lobbyist's and the member's
+# declarations of the same contact count once; only contacts followed by at least one vote of
+# that member on the bill.
+SELECT ?seimo_narys (COUNT(DISTINCT CONCAT(STR(?lobbyist), STR(?lobbied), STR(?bill))) AS ?pokalbiai)
+WHERE
+{
+    GRAPH ?declarationGraph
+    {
+        ?declaration ltlod:draftAct ?bill ;
+            ltlod:activityDate ?lobbied ;
+            ltlod:lobbyist ?lobbyist ;
+            ltlod:contact ?contact .
+        ?contact ltlod:influencedPerson ?person .
+    }
+    FILTER(?lobbied <= "2026-10-21"^^xsd:date)
+    GRAPH ?itemGraph { ?item eli-dl:involved_work ?bill }
+    GRAPH ?voteGraph
+    {
+        ?vote schema:superEvent ?item ;
+            eli-dl:activity_date ?voted ;
+            ?choice ?person .
+    }
+    FILTER(?voted >= ?lobbied && ?voted <= "2026-10-21"^^xsd:date)
+    FILTER(?choice IN (eli-dl:had_voter_favor, eli-dl:had_voter_against, eli-dl:had_voter_abstention))
+    GRAPH ?personGraph { ?person foaf:name ?seimo_narys }
+}
+GROUP BY ?seimo_narys
+ORDER BY DESC(?pokalbiai) ?seimo_narys""" .
+
+<#limits-intro> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Ko lentelė nerodo</h2>
+        <p>Balsas „už“ projektą nereiškia balso už lobisto poziciją: lobistas dažnai prašo pakeisti vieną nuostatą, o balsuojama už visą projektą, ir pataisų balsavimai protokoluose nuo balsavimo dėl viso įstatymo neatskirti. Deklaracijose nurodomi tik <a href="../../lobbyists/">registruoti lobistai</a>; asociacijos ir įmonės, kurios su Seimo nariais kalba pačios, deklaracijų neteikia. Matomi tik tie pokalbiai, kuriuose įrašytas konkretus projektas ir konkretus Seimo narys — 159 iš 2 271 deklaracijų; dauguma nurodo instituciją („Seimas“, komitetas) arba pareigas be pavardės. Balsavimai apima tik šią, <a href="../../organizations/lietuvos-respublikos-seimas/terms/10/">2024 m. kadenciją</a>, todėl ankstesnių kadencijų pokalbiai (pvz., 2024 m. gegužės pokalbis su Simonu Gentvilu dėl Specialiųjų žemės naudojimo sąlygų įstatymo) lentelėje rodomi tik su balsavimais, vykusiais jau šioje kadencijoje.</p>
+    </div>"""^^rdf:XMLLiteral .
+
+<#method> a ldh:XHTML ;
+    rdf:value """<div xmlns="http://www.w3.org/1999/xhtml">
+        <h2>Apie duomenis</h2>
+        <p>Šaltiniai: VTEK SKAIDRIS <a href="../../lobbying-declarations/">lobistinės veiklos deklaracijos</a> (2 271 deklaracija, surinktos 2026-10-21: lobistų skaidrumo deklaracijos LSD ir pareigūnų patirtos įtakos deklaracijos LID) ir <a href="../../lobbyists/">lobistų registras</a>; Seimo <a href="../../organizations/lietuvos-respublikos-seimas/bills/">įstatymų projektai</a>, <a href="../../organizations/lietuvos-respublikos-seimas/agenda-items/">plenarinių posėdžių darbotvarkės klausimai</a> ir <a href="../../organizations/lietuvos-respublikos-seimas/votes/">vardiniai balsavimai</a> (apps.lrs.lt, 2024 m. kadencija). Deklaracija su projektu sujungta pagal projekto registracijos numerį, kurį nurodo ir deklaracija, ir Seimo darbotvarkė; balsavimas su projektu — per darbotvarkės klausimą, kuriame balsuota. Seimo narys su deklaracija sujungtas pagal vardą, pavardę ir deklaracijos dienos pareigas (<a href="../../taxonomies/match-methods/name-and-office/">name-and-office</a> metodas — 1 015 iš 1 076 kontaktų; 59 — tik pagal unikalų vardą, 2 — pagal žinomą pavardės rašybos variantą).</p>
+        <p>Lentelės — gyvos SPARQL užklausos, pririštos prie pokalbių ir balsavimų iki 2026-10-21; atnaujinus deklaracijas ar balsavimus, naujesni į jas nepatenka. Visas užklausas galite vykdyti ir keisti <a href="../../sparql">SPARQL</a> sąsajoje.</p>
+    </div>"""^^rdf:XMLLiteral .
