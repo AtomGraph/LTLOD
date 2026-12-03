@@ -8,7 +8,9 @@ out="$2"
 element="$3"
 
 mkdir -p "$(dirname "$out")"
-curl -fsSL --retry 3 --max-time 300 "$url" -o "${out}.tmp"
+# --retry covers 408/429/500/502/503/504 + timeouts; 6 x 20 s rides out the source's short
+# outages (get.data.gov.lt answers 500 for a minute or two now and then)
+curl -fsSL --retry 6 --retry-delay 20 --max-time 300 "$url" -o "${out}.tmp"
 
 count=$(grep -c "<${element}" "${out}.tmp" || true)
 if [ "$count" -eq 0 ]; then

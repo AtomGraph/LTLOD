@@ -133,8 +133,9 @@ make -C etl/audit score        # precision per link type and method, Wilson 95 %
 # in-memory arq model, so the 432k-graph public-spending file validates in 4g. A shared flock
 # (/run/lock/ltlod-heavy.lock) keeps make/update-data.sh from building a store during a refresh.
 # Per target (.github/scripts/refresh.sh): the domain's make
-# (validate + SHACL) must pass and no file may lose > DRIFT_PCT=10 % of its graphs, else it is rolled
-# back to the previous release; a file whose only change is dct:created/quad order is put back as it
+# (validate + SHACL) must pass and no file may lose > 10 % and >= 10 of its graphs (DRIFT_PCT/
+# DRIFT_MIN), else it is rolled back to the previous release (a failed target gets a 2nd attempt
+# after 5 min, RETRY_PAUSE); a file whose only change is dct:created/quad order is put back as it
 # was, and a run with no real change publishes nothing. Deployments pull the release.
 make/data-release.sh fetch     # unpack the latest data release into datasets/current/ (~40 s,
                                # ~110 MB; gh CLI) - before queries/run.sh, make load, the audit…

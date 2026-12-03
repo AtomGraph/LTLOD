@@ -15,7 +15,9 @@ if [ -n "$select" ]; then
 fi
 
 mkdir -p "$(dirname "$out")"
-curl -fsSL --retry 3 --max-time 600 "$url" -o "${out}.tmp"
+# --retry covers 408/429/500/502/503/504 + timeouts; 6 x 20 s rides out the source's short
+# outages (get.data.gov.lt answers 500 for a minute or two now and then)
+curl -fsSL --retry 6 --retry-delay 20 --max-time 600 "$url" -o "${out}.tmp"
 
 # Fail loudly on empty/short results (schema drift, API errors)
 lines=$(wc -l < "${out}.tmp" | tr -d ' ')
