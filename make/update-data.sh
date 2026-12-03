@@ -32,6 +32,10 @@ die() { log "ERROR: $*" >&2; exit 1; }
 
 [ -f docker-compose.yml ] && [ -f .env ] || die "$(pwd) is not an LTLOD checkout with a .env"
 exec 9> "$WORK.lock" && flock -n 9 || die "another update is running"
+# a data refresh on this server (make/refresh-on-server.sh) holds the shared lock for hours: skip
+# this hour rather than build a store beside it - the next hour after it publishes loads its release
+exec 7> "${HEAVY_LOCK:-/run/lock/ltlod-heavy.lock}"
+flock -n 7 || { log "a data refresh is running on this server - skipping this hour"; exit 0; }
 
 # the base URI, derived as the Makefile and remote-load.sh do (port omitted when 443)
 set -a; . ./.env; set +a
