@@ -122,12 +122,20 @@ make -C etl/audit score        # precision per link type and method, Wilson 95 %
 
 # DATA IS NOT IN GIT (since 2026-12-01): datasets/current/ is gitignored ETL output, published as
 # GitHub releases data-YYYYMMDD-HHMMSS (every TriG zstd'd + manifest.tsv: graphs, quads, canonical
-# hash; newest 7 kept, "latest" = current). Unattended refresh (.github/workflows/refresh-data.yml):
-# nightly the Seimas/officials core, Sundays + the registers and person matchers, the 3rd of the
-# month public-spending + Sodra. Per target (.github/scripts/refresh.sh): the domain's make
+# hash; newest 7 kept, "latest" = current). Unattended refresh ON THE SERVER (make/refresh-on-server.sh,
+# systemd timers from make/install-refresh-timer.sh, in a dedicated clone; target lists in
+# make/refresh-targets.sh): nightly the Seimas/officials core, Sundays + the registers and person
+# matchers, the 3rd of the month public-spending + Sodra. NOT on GitHub-hosted runners: get.data.gov.lt's
+# firewall answers their addresses with a 500 "Web Page Blocked" page, so every Spinta domain failed
+# there; .github/workflows/refresh-data.yml is manual-only now. The toolbox is an image
+# (make/refresh/Dockerfile) capped at REFRESH_MEM=6g with every Jena JVM at REFRESH_HEAP=4g (JVM_ARGS;
+# the domains' `JVM_ARGS ?= -Xmx8g` yields to it) - validate.sh streams its checks with awk, never an
+# in-memory arq model, so the 432k-graph public-spending file validates in 4g. A shared flock
+# (/run/lock/ltlod-heavy.lock) keeps make/update-data.sh from building a store during a refresh.
+# Per target (.github/scripts/refresh.sh): the domain's make
 # (validate + SHACL) must pass and no file may lose > 10 % and >= 10 of its graphs (DRIFT_PCT/
-# DRIFT_MIN), else it is rolled
-# back to the previous release (a failed target gets a 2nd attempt after 5 min, RETRY_PAUSE); a file whose only change is dct:created/quad order is put back as it
+# DRIFT_MIN), else it is rolled back to the previous release (a failed target gets a 2nd attempt
+# after 5 min, RETRY_PAUSE); a file whose only change is dct:created/quad order is put back as it
 # was, and a run with no real change publishes nothing. Deployments pull the release.
 make/data-release.sh fetch     # unpack the latest data release into datasets/current/ (~40 s,
                                # ~110 MB; gh CLI) - before queries/run.sh, make load, the audit…
@@ -140,7 +148,11 @@ make/update-data.sh            # ON THE SERVER (timer: sudo make/install-update-
                                # acl:owner), swap (~1 min down), health check, swap back on failure.
                                # Loaded tag in fuseki/end-user.release; previous store end-user.prev
 make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
-                               # inputs on the fixed `harvest-inputs` release so CI rebuilds them
+                               # inputs on the fixed `harvest-inputs` release so the refresh rebuilds them
+make/refresh-on-server.sh <nightly|weekly|monthly|target…>   # ON THE SERVER, in the refresh's own
+                               # clone (timers: sudo make/install-refresh-timer.sh); config
+                               # /etc/ltlod-refresh.env (GH_TOKEN with contents:write, HARVEST_KEY);
+                               # REFRESH_PUBLISH=0 = dry run; log journalctl -u 'ltlod-refresh@*'
 
 uv run --project etl/tools ltlod-reconcile <admin-units|persons> [--base …] --input … --output …
 
@@ -197,7 +209,9 @@ Every domain runs the same four stages (shared scripts in `etl/lib/`):
    as LinkedDataHub CSV imports. (`ltlod-reconcile`/photos take `--base` as the
    rdflib publicID and are relativized the same way; see the relative-TriG gotcha.)
 4. **validate** — `riot --validate` + every graph must have `dct:title` and
-   `foaf:primaryTopic` on the graph URI (see `etl/lib/validate.sh`) + SHACL
+   `foaf:primaryTopic` on the graph URI, and every `dh:Item` a `sioc:has_container`
+   whose container `app/` installs (`{base}{path}/` ↔ `app/{path}.ttl`; an orphan is
+   unreachable by the public-read grant and answers 403) (see `etl/lib/validate.sh`) + SHACL
    shapes per entity type (`etl/shapes/<domain>.ttl`, auto-selected by output
    dir, executed via `etl/lib/shacl.sh`; run per domain by every scheduled refresh, and by
    `.github/workflows/shacl-validation.yml` against the latest data release whenever the
@@ -438,6 +452,19 @@ since the rows differ in the image cell.
   (e.g. `"2024-11-14 – dabar"`) on each `time:Interval` — `ldh:View`/`ac:TableMode`
   is DESCRIBE-based, so date literals can't be view columns; the interval's
   `dct:title` surfaces in the `org:memberDuring` cell via object-label resolution.
+- **Data stories** (`app/stories/{slug}.ttl`, one `schema:Article` document each, listed by `stories/`):
+  XHTML text with `ldh:ResultSetChart`s whose queries are **pinned** to the period the text describes
+  (a reporting year, a term, a contract-date window), so the figures quoted stay true after reloads;
+  a source that cannot be pinned (Sodra's `employment/` holds only each employer's latest month, replaced
+  on every harvest) is named with its month in the text instead. Stories over opt-in bulk datasets
+  (votes/bills, the full JAR, contracts, Sodra) render empty tables where those are not loaded;
+  every link in the text is checked to resolve before merging. The frontpage promotes the latest
+  story in a hand-written hero block (`<#story-hero>` in `app/root.ttl`, LDH's own `.ldh-hero` /
+  `.eyebrow` / `.lede` classes, which the platform CSS themes but no stock template emits; a button
+  is the full stock class set `ac-btn in-primary ap-solid sz-md` — the intent and size classes carry
+  the fill and padding, so `ac-btn ap-solid` alone renders as plain text) — swap
+  its headline, finding and link when a new story lands, and keep the story's lead table as a
+  frontpage block only while it is the lead.
 - **Vocabulary cascade**: W3C specs first → domain-specific third-party vocabs
   (EU SEMIC, OP authority tables, FOAF) → schema.org as general fallback → custom
   (`http://linkeddata.lt/ns#`) last. Rationale per domain: `etl/ONTOLOGY-NOTES.md`.

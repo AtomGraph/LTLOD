@@ -44,16 +44,19 @@ $(CACHE)/%.nt: $(CACHE)/%.csv
 # --- graphify + validate: taxpayers.trig is the per-entity documents (arrears #this);
 #     taxes-paid.trig is the taxes-paid overlay onto the same graphs (no document triples,
 #     like the Sodra monthly cube — so riot + SHACL only). Both merge on load. ---
+# the validation heap; an exported JVM_ARGS wins (the server refresh caps its container's memory)
+JVM_ARGS ?= -Xmx8g
+
 $(OUT)/taxpayers.trig: $(CACHE)/companies.nt mappings/taxes.rq
 	@mkdir -p $(OUT)
 	$(LIB)/graphify.sh mappings/taxes.rq $(BASE) $< > $@
-	JVM_ARGS=-Xmx8g $(LIB)/validate.sh $@ $(BASE) $$(($$(wc -l < $(CACHE)/companies.csv) - 1))
+	JVM_ARGS="$(JVM_ARGS)" $(LIB)/validate.sh $@ $(BASE) $$(($$(wc -l < $(CACHE)/companies.csv) - 1))
 
 $(OUT)/taxes-paid.trig: $(CACHE)/paid.nt mappings/paid.rq
 	@mkdir -p $(OUT)
 	$(LIB)/graphify.sh mappings/paid.rq $(BASE) $< > $@
 	$(JENA_HOME)/bin/riot --validate --base=$(BASE) $@
-	JVM_ARGS=-Xmx8g $(LIB)/shacl.sh ../shapes/taxes.ttl $@ $(BASE)
+	JVM_ARGS="$(JVM_ARGS)" $(LIB)/shacl.sh ../shapes/taxes.ttl $@ $(BASE)
 
 clean:
 	rm -rf $(CACHE)

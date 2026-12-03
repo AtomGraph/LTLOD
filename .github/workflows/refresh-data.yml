@@ -10,18 +10,17 @@ name: Refresh data
 #      changed - the data's only home, which deployments pull. Nothing is committed.
 # The run fails (and GitHub notifies) when any target failed, after publishing what passed.
 #
-# Schedules: nightly the Seimas/officials core; weekly also the registers and the domains that
-# match persons; monthly the heavy NBFC public-spending fetch and Sodra.
+# MANUAL ONLY. The scheduled refresh runs on the server (make/refresh-on-server.sh, timers from
+# make/install-refresh-timer.sh), with the same refresh.sh: get.data.gov.lt's firewall blocks
+# GitHub-hosted runners ("Web Page Blocked", HTTP 500), so every Spinta-backed domain fails here.
+# This workflow still rebuilds the sources GitHub can reach (the Seimas feeds, Wikidata, the
+# harvest inputs) when dispatched. Target lists: make/refresh-targets.sh.
 
 on:
-  schedule:
-    - cron: '17 1 * * 1-6'    # nightly core (Mon-Sat)
-    - cron: '17 1 * * 0'      # Sunday: core + registers + person matchers
-    - cron: '17 5 3 * *'      # 3rd of the month: public spending + Sodra
   workflow_dispatch:
     inputs:
       targets:
-        description: 'Targets (domain or domain:goal), space-separated; empty = the nightly core'
+        description: 'Targets (domain or domain:goal), space-separated, or nightly|weekly|monthly; empty = nightly'
         required: false
         default: ''
       publish:
@@ -40,13 +39,6 @@ env:
   JENA_VERSION: 5.6.0      # arq 6.x cannot write quad CONSTRUCT results (apache/jena#4091)
   BASE: https://linkeddata.lt/
   RELEASE_DIR: ${{ github.workspace }}/../release
-  CORE: >-
-    taxonomies calendar admin-units seimas seimas:photos seimas:votes seimas:bills seimas:videos
-    officials
-  REGISTERS: >-
-    legal-entities facilities procurement land-acquisitions taxes insolvency eu-funds
-    declarations elections vtek
-  MONTHLY: public-spending sodra
 
 jobs:
   refresh:
@@ -97,13 +89,9 @@ jobs:
         id: targets
         env:
           INPUT_TARGETS: ${{ inputs.targets }}
-          SCHEDULE: ${{ github.event.schedule }}
         run: |
-          case "$SCHEDULE" in
-            '17 1 * * 0') t="$CORE $REGISTERS" ;;
-            '17 5 3 * *') t="$MONTHLY" ;;
-            *)            t="${INPUT_TARGETS:-$CORE}" ;;
-          esac
+          . make/refresh-targets.sh
+          t="$(targets_of "${INPUT_TARGETS:-nightly}")" || t="$INPUT_TARGETS"
           echo "list=$t" >> "$GITHUB_OUTPUT"
           echo "Targets: $t"
 
@@ -132,7 +120,7 @@ jobs:
       - name: Publish the data release
         if: >-
           steps.refresh.outputs.changed != '0' && github.ref == 'refs/heads/master' &&
-          (github.event_name == 'schedule' || inputs.publish)
+          inputs.publish
         run: make/data-release.sh publish "$RELEASE_DIR"
 
       - name: Report failed targets
