@@ -618,10 +618,10 @@ since the rows differ in the image cell.
   `make secrets` does not generate. Re-sync from upstream by re-copying LDH's
   file — no LTLOD edit touches the base. The base's `class-stats` service (LDH 6.7.0: counts each
   changed store's classes for `/.well-known/void` before fuseki opens it, so it also recounts after
-  `make load`) mounts `platform/class-stats.{sh,ru}` — verbatim copies of LDH's, re-copied with the
-  compose file — and gets the `fuseki` image in the override. The `linkeddatahub`, `sef-compiler`,
+  `make load`) runs its script and update from the `fuseki` image (LDH 6.7.1; the base mounts nothing
+  from the platform's source tree), which the override names. The `linkeddatahub`, `sef-compiler`,
   `fuseki` and `class-stats` images are
-  **pinned** (`docker-compose.override.yml`, currently `:6.7.0`), so the deployment moves
+  **pinned** (`docker-compose.override.yml`, currently `:6.7.1`), so the deployment moves
   between LDH releases deliberately, not on every pull. `make sef` compiles against the
   pinned image's `static/` tree, so when bumping the pin, re-run `make sef`, **commit the
   refreshed `files/client.xsl.sef.json`** (it is committed, so `git pull` ships it to prod)
