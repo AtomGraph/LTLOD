@@ -16,11 +16,16 @@ TOOLS := uv run --project ../tools ltlod-facilities
 # distribution ("Nekilnojamos kultūros vertybės"), CC BY 4.0. A frozen snapshot
 # (2023-02-01) at the time of writing — re-fetched every run all the same, so a
 # refreshed upload is picked up automatically.
+# WITHDRAWN (seen 2026-12-10): dataset 2192 answers 404; its successor, dataset 2945
+# "Kultūros vertybių registras" (VSSA), is a draft with no resource yet. `heritage`
+# fails until a source exists again - hence the separate goals below: the unattended
+# refresh builds `institutions` only and keeps the last heritage output.
 KVR_URL := https://data.gov.lt/datasets/2192/distribution/13134/download/
 
-.PHONY: all clean FORCE
-all: $(OUT)/education.trig $(OUT)/health-care.trig $(OUT)/heritage.trig \
-	$(TAXOUT)/education-types.trig $(TAXOUT)/heritage.trig
+.PHONY: all institutions heritage clean FORCE
+all: institutions heritage
+institutions: $(OUT)/education.trig $(OUT)/health-care.trig $(TAXOUT)/education-types.trig
+heritage: $(OUT)/heritage.trig $(TAXOUT)/heritage.trig
 
 # --- fetch (always fresh) ------------------------------------------------------
 
