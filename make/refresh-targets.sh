@@ -5,7 +5,9 @@
 #   weekly   (Sunday)   the core + the registers and the domains that match persons
 #   monthly  (the 3rd)  the heavy NBFC public-spending fetch and Sodra
 CORE="taxonomies calendar admin-units seimas seimas:photos seimas:votes seimas:bills seimas:videos officials"
-REGISTERS="legal-entities facilities procurement land-acquisitions taxes insolvency eu-funds declarations elections vtek"
+# facilities:institutions, not facilities: the KVR heritage download was withdrawn from data.gov.lt
+# (etl/facilities/Makefile), and one dead source must not hold back the schools and clinics
+REGISTERS="legal-entities facilities:institutions procurement land-acquisitions taxes insolvency eu-funds declarations elections vtek"
 MONTHLY="public-spending sodra"
 
 # <schedule> -> its targets

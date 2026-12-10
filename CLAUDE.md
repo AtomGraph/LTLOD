@@ -110,6 +110,10 @@ make BASE=https://linkeddata.lt/   # prod base URI (default https://localhost:44
 make -C etl/facilities         # ŠVIS education + VASPVT health-care institutions + KVR heritage
                                # (KVR: data.gov.lt XLSX snapshot, no coordinates); heritage.trig
                                # is gitignored bulk output (~43 MB)
+                               # goals `institutions` (schools + clinics; what the refresh runs) and
+                               # `heritage`: the KVR XLSX was withdrawn from data.gov.lt (404 since
+                               # 2026-12; successor dataset 2945 has no resource yet), so `heritage`
+                               # fails and the releases carry the last heritage output
 queries/run.sh <q.rq>          # SPARQL over ALL datasets, bulk-loaded into a temporary TDB2 store
                                # (~20 s load; arq's in-memory dataset walks every named graph for
                                # an unbound GRAPH ?g, so it is unusable with GRAPH-pattern queries)

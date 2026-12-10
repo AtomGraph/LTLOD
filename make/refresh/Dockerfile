@@ -6,10 +6,11 @@ FROM eclipse-temurin:21-jdk-noble
 ARG JENA_VERSION=5.6.0
 ARG DOCKER_CLI_VERSION=27.3.1
 
-# gawk: refresh.sh/data-lib.sh take length() of an array; perl: shasum; gh: the data release
+# gawk: refresh.sh/data-lib.sh take length() of an array; perl: shasum; gh: the data release;
+# jq: etl/elections/fetch-arcgis.sh
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
-        make gawk perl xmlstarlet xsltproc zstd curl ca-certificates git openssl gh \
+        make gawk perl xmlstarlet xsltproc zstd curl ca-certificates git openssl gh jq \
  && rm -rf /var/lib/apt/lists/*
 
 # Jena 5.6.0 - arq 6.x cannot write quad CONSTRUCT results (apache/jena#4091)
