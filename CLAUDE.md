@@ -151,6 +151,8 @@ make/update-data.sh            # ON THE SERVER (timer: sudo make/install-update-
                                # LDH-written docs: root, containers, UI edits; the ETL never emits
                                # acl:owner), swap (~1 min down), health check, swap back on failure.
                                # Loaded tag in fuseki/end-user.release; previous store end-user.prev
+                               # The new store's classes are counted before the swap, so the
+                               # class-stats service (~6 min on prod) skips it when fuseki starts
 make/harvest-inputs.sh upload <vtek|vrk|sodra>   # after a browser harvest: put its gitignored
                                # inputs on the fixed `harvest-inputs` release so the refresh rebuilds them
 make/refresh-on-server.sh <nightly|weekly|monthly|target…>   # ON THE SERVER, in the refresh's own

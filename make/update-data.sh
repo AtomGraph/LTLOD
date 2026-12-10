@@ -11,6 +11,7 @@
 #      carrying acl:owner (the root and containers from `make install`, anything made in the UI);
 #      the ETL never emits acl:owner, so these are exactly the graphs the release does not have
 #   4. load staging (resolved against this deployment's base) + that export into fuseki/end-user.next
+#      and count its classes there, so the class-stats service has nothing to count at the swap
 #   5. stop fuseki, end-user -> end-user.prev, end-user.next -> end-user, start fuseki, restart
 #      the Varnish caches; then a health check - on failure the previous store is swapped back
 # The previous store stays as fuseki/end-user.prev until the next update (a manual rollback is the
@@ -101,6 +102,19 @@ docker run --rm --user root -m "$LOADER_MEM" \
         echo \"loaded \$(wc -l < /tmp/data.nq) + \$(wc -l < /staging/owned.nq) quads\"
     " || die "loading the new store failed - the live store is untouched"
 log "new store built"
+
+# 4b. count the new store's classes here, beside the live store (LinkedDataHub >= 6.7.0). The stack's
+# class-stats service counts every store whose files changed before fuseki opens it - ~6 min for this
+# one, all of it downtime at the swap. A store counted here carries its stamp, so the service skips it.
+# Best effort: without the count (an older image, a failure) the service counts at the swap as before
+docker run --rm --user root -m 1536m -v "$PWD/fuseki/end-user.next:/fuseki/databases" \
+    --entrypoint /bin/sh "$image" -c '
+        [ -f /class-stats.ru ] || exit 0
+        "$JAVA_HOME/bin/java" -Xmx1024m -cp "/fuseki/$FUSEKI_JAR" tdb2.tdbupdate \
+            --loc=/fuseki/databases/DB2 --update=/class-stats.ru || exit 1
+        rm -f /fuseki/databases/DB2/tdb.lock
+        touch /fuseki/databases/class-stats.stamp
+    ' && log "new store's classes counted" || log "class count failed - class-stats counts at the swap instead"
 
 # 5. swap, then check; swap back on failure
 ask() { # <sparql ASK> -> 0 when the live fuseki answers true

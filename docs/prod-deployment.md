@@ -73,6 +73,8 @@ Two procedures:
    carries only the commented template line, never the value.
 6. `docker compose pull` — fetches the pinned images.
 7. `docker compose up -d` — recreates what changed.
+   From LinkedDataHub 6.7.0 the first start counts every store's classes before Fuseki
+   opens it (`class-stats`): ~6 min of downtime for a 13 GB end-user store, once.
 8. Restart the caches after backends are recreated (the Varnishes; and the stack's
    own nginx if present — they resolve upstreams at start). A front proxy that
    resolves upstreams per request needs no restart.
@@ -176,7 +178,8 @@ down ~12 s for the swap.
 
 `make/update-data.sh` downloads a newer release, builds a new end-user store beside the live one
 (the release + the live store's LinkedDataHub-written documents, i.e. the graphs with
-`acl:owner`), swaps it in (fuseki is down ~1 min; the admin store with it), restarts the Varnish
+`acl:owner`), counts its classes (LinkedDataHub ≥ 6.7.0; otherwise the `class-stats` service counts
+them at the swap, ~6 min of downtime on a 13 GB store), swaps it in (fuseki is down ~1 min; the admin store with it), restarts the Varnish
 caches and checks the result, swapping the previous store back if the check fails. It needs
 docker compose, curl and flock on the server, nothing else. The previous store stays in
 `fuseki/end-user.prev` until the next update — a manual rollback is the same two renames with
