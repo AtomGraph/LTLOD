@@ -187,8 +187,8 @@
         <xsl:param name="active-mode" as="xs:anyURI"/>
         <xsl:param name="total-count" as="xs:integer?"/>
         <xsl:param name="var-predicates" as="map(xs:string, xs:anyURI*)?"/>
-        <xsl:param name="order-by-var-name" select="$select-xml/json:map/json:array[@key = 'order']/json:map[1]/json:string[@key = 'expression']/substring-after(., '?')" as="xs:string?"/>
-        <xsl:param name="order-by-desc" select="$select-xml/json:map/json:array[@key = 'order']/json:map[1]/json:boolean[@key = 'descending']" as="xs:boolean?"/>
+        <xsl:param name="order-by-var-name" select="ldh:order-var-name($select-xml/json:map, 1)" as="xs:string?"/>
+        <xsl:param name="order-by-desc" select="ldh:order-desc($select-xml/json:map, 1)" as="xs:boolean?"/>
 
         <xsl:variable name="remote-endpoint" select="if (not($endpoint = $local-endpoint)) then $endpoint else ()" as="xs:anyURI?"/>
 
@@ -316,7 +316,7 @@
         </xsl:variable>
         <xsl:variable name="query-json-string" select="xml-to-json($query-xml)" as="xs:string"/>
         <xsl:variable name="query-json" select="ixsl:call(ixsl:get(ixsl:window(), 'JSON'), 'parse', [ $query-json-string ])"/>
-        <xsl:variable name="query-string" select="ixsl:call($ldh:sparql-generator, 'stringify', [ $query-json ])" as="xs:string"/>
+        <xsl:variable name="query-string" select="ixsl:call($ldh:sparql-generator, 'generate', [ $query-json ])" as="xs:string"/>
         <xsl:variable name="request-uri" select="ldh:href($endpoint, map{})" as="xs:anyURI"/>
         <xsl:variable name="headers" as="map(xs:string, xs:string)">
             <xsl:map>

@@ -15,7 +15,13 @@ services:
   # published image is the same build: the generic Fuseki with LinkedDataHub's module
   fuseki:
     logging: *logging
-    image: atomgraph/linkeddatahub-fuseki:6.6.0
+    image: atomgraph/linkeddatahub-fuseki:6.7.1
+    build: !reset null
+  # the same fuseki image, run once before fuseki to count each changed store's classes (LDH 6.7.0);
+  # its script and update are in the image (LDH 6.7.1)
+  class-stats:
+    logging: *logging
+    image: atomgraph/linkeddatahub-fuseki:6.7.1
     build: !reset null
   varnish-frontend:
     logging: *logging
@@ -29,7 +35,7 @@ services:
     logging: *logging
   linkeddatahub:
     logging: *logging
-    image: atomgraph/linkeddatahub:6.6.0
+    image: atomgraph/linkeddatahub:6.7.1
     environment:
       - TZ="Europe/Vilnius"
       - ENABLE_WEBID_SIGNUP=false # disable public WebID signup
@@ -95,4 +101,4 @@ services:
   # the static tree matches what is served.
   sef-compiler:
     logging: *logging
-    image: atomgraph/linkeddatahub-sef-compiler:6.6.0
+    image: atomgraph/linkeddatahub-sef-compiler:6.7.1

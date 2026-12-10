@@ -65,7 +65,12 @@ Two procedures:
 
 **Server**
 
-5. `git pull` — brings the new compose and the committed SEF.
+5. `git pull` — brings the new compose and the committed SEF. Then check that the
+   server's `.env` sets every secret the new compose requires (a
+   `${VAR:?…}` reference). From LinkedDataHub 6.6.0 that includes
+   **`FUSEKI_ADMIN_PASSWORD`**, the password of Fuseki's admin API. If it is missing, append one
+   with `echo "FUSEKI_ADMIN_PASSWORD=$(openssl rand -hex 32)" >> .env`; `.env_prod`
+   carries only the commented template line, never the value.
 6. `docker compose pull` — fetches the pinned images.
 7. `docker compose up -d` — recreates what changed.
 8. Restart the caches after backends are recreated (the Varnishes; and the stack's
@@ -88,13 +93,15 @@ Use when starting a deployment, or resetting it to the current datasets. This al
 - The **full** datasets are built locally (every opt-in bulk that should be live).
 - `PROXY_SECRET` is set in the deployment's `.env`, and mirrored to the front proxy
   if one terminates TLS.
+- `FUSEKI_ADMIN_PASSWORD` is set in the deployment's `.env` (LinkedDataHub ≥ 6.6.0;
+  server-only, nothing mirrors it).
 
 **Steps**
 
 1. If also bumping LinkedDataHub, do A.1–A.4 first.
 2. **Server — drop.** Stop the stack, remove the runtime state (the TDB2 stores, the
    TLS/cert material, uploads), keep or (re)create the secrets (the owner-cert
-   password and `PROXY_SECRET` among them), then bring the stack up. First boot
+   password, `PROXY_SECRET` and `FUSEKI_ADMIN_PASSWORD` among them), then bring the stack up. First boot
    **regenerates the server / owner / secretary certificates and seeds the admin
    store for the new owner.**
 3. **Retrieve the new owner certificate + its password** from the server to the
@@ -211,6 +218,9 @@ rebuild (B) no longer needs `make remote-load`: after `make install`, run
 - **`PROXY_SECRET`.** Not written to the tracked `.env_prod` (keep only a `# PROXY_SECRET=`
   template line). Generate `openssl rand -hex 32` into the server's gitignored `.env`, and
   put the **same value** in the front proxy's `nginx-shared/.env` as `LTLOD_PROXY_SECRET`.
+- **`FUSEKI_ADMIN_PASSWORD` (≥ 6.6.0).** The same rule: `.env_prod` keeps only a
+  `# FUSEKI_ADMIN_PASSWORD=` template line, and `openssl rand -hex 32` goes into the
+  server's gitignored `.env`. Unlike `PROXY_SECRET`, the front proxy doesn't need it.
 - **Admin store.** A clean slate wipes `fuseki/` entirely (admin + end-user), so the fresh
   boot reseeds the admin store for the new owner WebID — a fresh owner cert and a fresh
   admin store go together. `make install` then PUTs the app scaffolding as that new owner.
