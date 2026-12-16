@@ -84,6 +84,41 @@ ORDER BY ?title
 ]]></xsl:param>
 
     <!--
+        Override the stock ldh:select-labelled-string (LDH client.xsl): the query behind the search box and the
+        form typeaheads. The stock one is a UNION of a GRAPH ?graph branch and a default-graph branch. For an agent
+        without full access, LDH's /sparql rewrites the query (ReadableGraphsTransform): the prepended
+        ?resource text:query "…" gets its own group with a FILTER EXISTS, and the default-graph branch becomes an empty
+        VALUES with a FILTER on ?resource. ARQ then no longer evaluates the GRAPH branch with ?resource bound from
+        the index hits: it scans every graph for the alternative label path and the query hits the 60 s timeout
+        (sent straight to Fuseki unrewritten it takes 0.2 s). Without the default-graph branch the rewritten query
+        stays a plain sequence and answers in 0.2 s. This dataspace keeps every document in a named graph, so the
+        branch matched nothing here anyway. Check against the stock param after an LDH upgrade; drop the override once
+        the rewrite is fixed upstream.
+    -->
+    <xsl:param name="ldh:select-labelled-string" as="xs:string"><![CDATA[
+PREFIX  rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX  skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX  sh:   <http://www.w3.org/ns/shacl#>
+PREFIX  foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX  sioc: <http://rdfs.org/sioc/ns#>
+PREFIX  dc:   <http://purl.org/dc/elements/1.1/>
+PREFIX  dct:  <http://purl.org/dc/terms/>
+PREFIX  schema1: <http://schema.org/>
+PREFIX  schema2: <https://schema.org/>
+
+SELECT DISTINCT  ?resource
+WHERE
+  {
+    GRAPH ?graph
+      { ?resource  a  $Type .
+        ?resource rdfs:label|sh:name|dc:title|dct:title|foaf:name|foaf:givenName|foaf:familyName|sioc:name|skos:prefLabel|schema1:name|schema2:name $label
+        FILTER isURI(?resource)
+      }
+  }
+ORDER BY ?label
+]]></xsl:param>
+
+    <!--
         Tidy the memberships table (rendered by the :Memberships ldh:View in
         ac:TableMode). LDH DESCRIBEs each membership and tables it by predicate,
         which by default yields a Resource-URI anchor column plus rdf:type,
