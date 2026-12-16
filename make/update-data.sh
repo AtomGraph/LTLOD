@@ -116,6 +116,28 @@ docker run --rm --user root -m 1536m -v "$PWD/fuseki/end-user.next:/fuseki/datab
         touch /fuseki/databases/class-stats.stamp
     ' && log "new store's classes counted" || log "class count failed - class-stats counts at the swap instead"
 
+# 4c. the new store's search index, beside its DB2, so the swap carries both. tdb2.tdbloader writes past
+# the Lucene index config/fuseki/config.ttl declares, and a store swapped in without one answers every
+# search with nothing. As `make reindex`: jena.textindexer takes a description with exactly one text
+# dataset, so the end-user one is cut out of config.ttl by a DESCRIBE of it and its parts. The folder is
+# mounted where config.ttl expects the live one. A config without a text index skips the step; with one,
+# a failed index stops the update - search would be empty until the next release otherwise.
+if grep -q "text:TextDataset" config/fuseki/config.ttl; then
+    docker run --rm --user root -m "$LOADER_MEM" \
+        -v "$PWD/fuseki/end-user.next:/fuseki/databases/end-user" \
+        -v "$PWD/config/fuseki/config.ttl:/fuseki/config.ttl:ro" --entrypoint /bin/sh "$image" -c "
+            set -eu
+            cp=/fuseki/\${FUSEKI_JAR}
+            printf 'PREFIX text: <http://jena.apache.org/text#>\nDESCRIBE ?part WHERE { <file:///fuseki/config.ttl#end-user-dataset> (text:dataset|text:index|text:entityMap)* ?part }\n' > /tmp/describe.rq
+            \"\$JAVA_HOME/bin/java\" -cp \"\$cp\" arq.arq --data=/fuseki/config.ttl --query=/tmp/describe.rq --results=ttl > /tmp/text-dataset.ttl
+            grep -q TextDataset /tmp/text-dataset.ttl
+            rm -rf /fuseki/databases/end-user/lucene
+            \"\$JAVA_HOME/bin/java\" -Xmx${mem_mb}m -cp \"\$cp\" jena.textindexer --desc=/tmp/text-dataset.ttl
+            rm -f /fuseki/databases/end-user/DB2/tdb.lock
+        " || die "indexing the new store failed - the live store is untouched"
+    log "new store indexed ($(du -sh fuseki/end-user.next/lucene | cut -f1))"
+fi
+
 # 5. swap, then check; swap back on failure
 ask() { # <sparql ASK> -> 0 when the live fuseki answers true
     docker compose exec -T linkeddatahub curl -fsS --noproxy '*' -H 'Accept: application/sparql-results+json' \

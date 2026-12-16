@@ -44,6 +44,9 @@
     <urn:linkeddatahub:services/end-user> a sd:Service ;
         dct:title "LTLOD service" ;
         sd:supportedLanguage sd:SPARQL11Query, sd:SPARQL11Update ;
+        # the end-user dataset carries a text index (config/fuseki/config.ttl); declared here, the search box asks it
+        # instead of running a regex over every label
+        sd:propertyFeature <http://jena.apache.org/text#query> ;
         sd:endpoint <http://fuseki:3030/end-user/> ;
         a:graphStore <http://fuseki:3030/end-user/> ;
         a:quadStore <http://fuseki:3030/end-user/> .
