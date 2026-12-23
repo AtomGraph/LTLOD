@@ -10,6 +10,6 @@ SEF_EXTRA := files/overrides.xsl files/calendar-mode.xsl
 LOAD_STAGING := datasets/current
 
 # never wipe datasets/current - that is ETL output, not LDH runtime state
-DROP_PATHS := datasets/owner datasets/secretary fuseki ssl secrets uploads sef packages settings
+DROP_PATHS := datasets/owner datasets/secretary fuseki ssl secrets uploads sef packages settings statistics
 
 include etl/config.mk    # for JENA_HOME (its BASE is unused here)
