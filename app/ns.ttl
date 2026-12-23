@@ -5,15 +5,15 @@
 #
 # Domains and ranges describe the instance data (and, for ELI-DL, follow its
 # hierarchy: Vote ⊑ Decision ⊑ Activity). A domain spanning several classes is an
-# owl:unionOf; a range on a property with an ldh:inverseView stays a plain list
-# (below). Generic properties used on many types (dct:title, skos:prefLabel,
+# owl:unionOf; a range spanning several classes is a plain list of rdfs:range
+# values. Generic properties used on many types (dct:title, skos:prefLabel,
 # owl:sameAs, foaf:depiction, …) carry no domain.
 #
-# 1:N views: <property> ldh:inverseView <View> surfaces the View block on every
-# instance whose rdf:type matches the property's declared rdfs:range; LDH
+# 1:N views: <View> ldh:appliesTo <Class> surfaces the View block on every
+# instance of the class and of its subclasses (rdfs:subClassOf in this file); LDH
 # replaces $about in the sp:text query with the instance URI at render time.
-# Multiple rdfs:range values are LDH view-discovery metadata, not strict OWL
-# semantics (same approach as the northwind-traders demo app).
+# A view names every class whose pages show it, and a page's views are sorted by
+# dct:title.
 #
 # ac:mode picks the layout LDH renders the projected entities with (ac:ListMode
 # default, else Table/Grid/Map/…). Admin units carry WGS84 geo:lat/geo:long (from
@@ -120,16 +120,14 @@ ltlod:applicant a owl:ObjectProperty ;
     rdfs:label "Pareiškėjas"@lt, "Applicant"@en ;
     rdfs:domain ltlod:LandAcquisitionApplication ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :LandApplications ;
     rdfs:isDefinedBy : .
 
 # the land's municipality; schema:location rather than locn:adminUnit or dct:spatial, which
-# carry other views (one property per view)
+# the queries of other views already join on
 schema:location a owl:ObjectProperty ;
     rdfs:label "Savivaldybė"@lt, "Municipality"@en ;
     rdfs:domain ltlod:LandAcquisitionApplication ;
     rdfs:range cv:AdminUnit ;
-    ldh:inverseView :MunicipalityLandApplications ;
     rdfs:isDefinedBy : .
 
 ltlod:applicantCheck a owl:ObjectProperty ;
@@ -285,7 +283,7 @@ ltlod:CampaignExpenseTotal a owl:Class ;
 
 # Seimas calendar (terms.rq / sessions.rq / sittings.rq). Sessions and sittings
 # are both eli-dl:Activity; the schema.org second type is what the views below
-# target, since LDH matches rdfs:range against rdf:type exactly.
+# name in ldh:appliesTo, since it tells a session from a sitting.
 eli-dl:ParliamentaryTerm a owl:Class ;
     rdfs:label "Seimo kadencija"@lt, "Parliamentary term"@en ;
     rdfs:subClassOf skos:Concept ;
@@ -448,7 +446,6 @@ dct:isPartOf a owl:ObjectProperty ;
     rdfs:label "Priklauso vienetui"@lt, "Is part of"@en ;
     rdfs:domain [ owl:unionOf ( cv:AdminUnit dct:Location ) ] ;
     rdfs:range cv:AdminUnit ;
-    ldh:inverseView :SubUnits ;
     rdfs:isDefinedBy : .
 
 # A registered office's address points at its municipality and settlement
@@ -460,7 +457,6 @@ locn:adminUnit a owl:ObjectProperty ;
     rdfs:label "Administracinis vienetas"@lt, "Administrative unit"@en ;
     rdfs:domain locn:Address ;
     rdfs:range cv:AdminUnit ;
-    ldh:inverseView :OrganizationsHere, :EducationHere, :HealthCareHere, :HeritageHere ;
     rdfs:isDefinedBy : .
 
 # ... and at its street (locn:Address -> dct:spatial -> streets/{gat}/#this; LOCN's
@@ -470,7 +466,6 @@ dct:spatial a owl:ObjectProperty ;
     rdfs:label "Gatvė"@lt, "Street"@en ;
     rdfs:domain locn:Address ;
     rdfs:range dct:Location ;
-    ldh:inverseView :OrganizationsOnStreet ;
     rdfs:isDefinedBy : .
 
 org:organization a owl:ObjectProperty ;
@@ -478,14 +473,12 @@ org:organization a owl:ObjectProperty ;
     rdfs:domain org:Membership ;
     # cv:AdminUnit: a mayor's office is a membership in their municipality (etl/officials/)
     rdfs:range org:OrganizationalUnit, cv:PublicOrganisation, cv:AdminUnit ;
-    ldh:inverseView :CurrentMembers, :FormerMembers, :Officeholders ;
     rdfs:isDefinedBy : .
 
 org:unitOf a owl:ObjectProperty ;
     rdfs:label "Padalinys organizacijoje"@lt, "Unit of"@en ;
     rdfs:domain org:OrganizationalUnit ;
     rdfs:range cv:PublicOrganisation ;
-    ldh:inverseView :Units ;
     rdfs:isDefinedBy : .
 
 # On the tenure (Seimas seat) membership: the party that nominated them for that
@@ -496,7 +489,6 @@ ltlod:nominatedBy a owl:ObjectProperty ;
     rdfs:label "Iškelta partijos"@lt, "Nominated by"@en ;
     rdfs:domain [ owl:unionOf ( org:Membership foaf:Person ltlod:CandidateResult ltlod:CampaignParticipant ) ] ;
     rdfs:range schema:PoliticalParty ;
-    ldh:inverseView :NominatedMembers ;
     rdfs:isDefinedBy : .
 
 # A single-member seat (org:Membership tenure) points at its electoral district;
@@ -505,22 +497,19 @@ ltlod:electoralDistrict a owl:ObjectProperty ;
     rdfs:label "Rinkimų apygarda"@lt, "Electoral district"@en ;
     rdfs:domain org:Membership ;
     rdfs:range ltlod:ElectoralDistrict ;
-    ldh:inverseView :MembersElectedHere ;
     rdfs:isDefinedBy : .
 
 # A property declaration -> its declarant; the inverse view lists a person's
-# declarations by year. A subproperty rather than dct:creator itself: views attach per
-# property and range, and dct:creator is reused loosely (LDH's own documents carry it),
-# so the relationship gets its own term. dct:creator stays range-less here — LDH's view
-# discovery follows rdfs:subPropertyOf+/rdfs:range, so a range on it would leak this
-# view onto that type too. The data carries only ltlod:declarant (dct:creator is
-# entailed by the subproperty axiom).
+# declarations by year. A subproperty rather than dct:creator itself: dct:creator is
+# reused loosely (LDH's own documents carry it), so the relationship gets its own term
+# and the view's query matches declarations only. dct:creator stays range-less here.
+# The data carries only ltlod:declarant (dct:creator is entailed by the subproperty
+# axiom).
 ltlod:declarant a owl:ObjectProperty ;
     rdfs:label "Deklaravo"@lt, "Declarant"@en ;
     rdfs:subPropertyOf dct:creator ;
     rdfs:domain [ owl:unionOf ( ltlod:AssetDeclaration ltlod:InterestDeclaration ) ] ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :PersonDeclarations ;
     rdfs:isDefinedBy : .
 
 # How a name-based link from a source record to persons/ was made (taxonomies/match-methods/:
@@ -540,14 +529,13 @@ ltlod:declaredValue a owl:ObjectProperty ;
     rdfs:isDefinedBy : .
 
 # VTEK lobbying (etl/vtek/mappings/lobbying.rq, lobbyists.rq). Each link that needs a
-# view on its target gets its own property (views attach per property and range).
+# view on its target gets its own property (the view's query joins on it).
 
 # declaration -> lobbyist; the view lists a lobbyist's declarations
 ltlod:lobbyist a owl:ObjectProperty ;
     rdfs:label "Lobistas"@lt, "Lobbyist"@en ;
     rdfs:domain ltlod:LobbyingDeclaration ;
     rdfs:range ltlod:Lobbyist ;
-    ldh:inverseView :LobbyistDeclarations ;
     rdfs:isDefinedBy : .
 
 # lobbyist -> the same agent elsewhere: a legal person's legal entity (JAR), a natural
@@ -559,7 +547,6 @@ ltlod:agent a owl:ObjectProperty ;
     rdfs:subPropertyOf owl:sameAs ;
     rdfs:domain ltlod:Lobbyist ;
     rdfs:range rov:RegisteredOrganization, foaf:Person ;
-    ldh:inverseView :AgentLobbyistRegistrations ;
     rdfs:isDefinedBy : .
 
 ltlod:contact a owl:ObjectProperty ;
@@ -574,7 +561,6 @@ ltlod:influencedPerson a owl:ObjectProperty ;
     rdfs:label "Paveiktas asmuo"@lt, "Influenced person"@en ;
     rdfs:domain ltlod:LobbyingContact ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :PersonLobbiedBy ;
     rdfs:isDefinedBy : .
 
 # contact -> a lobbied institution: a legal entity, the Seimas or a Seimas committee
@@ -582,7 +568,6 @@ ltlod:institution a owl:ObjectProperty ;
     rdfs:label "Institucija"@lt, "Institution"@en ;
     rdfs:domain ltlod:LobbyingContact ;
     rdfs:range rov:RegisteredOrganization, cv:PublicOrganisation, org:OrganizationalUnit ;
-    ldh:inverseView :InstitutionLobbiedBy ;
     rdfs:isDefinedBy : .
 
 # declaration -> a Seimas bill cited in it (organizations/…/bills/{number}/, etl/seimas)
@@ -590,7 +575,6 @@ ltlod:draftAct a owl:ObjectProperty ;
     rdfs:label "Teisės akto projektas"@lt, "Draft act"@en ;
     rdfs:domain ltlod:LobbyingDeclaration ;
     rdfs:range eli-dl:DraftLegislationWork ;
-    ldh:inverseView :DraftActLobbying ;
     rdfs:isDefinedBy : .
 
 ltlod:counterpartDeclaration a owl:ObjectProperty ;
@@ -667,7 +651,6 @@ ltlod:interestOrganization a owl:ObjectProperty ;
     rdfs:subPropertyOf org:organization ;
     rdfs:domain org:Membership ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :InterestedOfficials ;
     rdfs:isDefinedBy : .
 
 # tie -> its declaration; the view tabulates the declaration's ties
@@ -675,7 +658,6 @@ ltlod:declaredIn a owl:ObjectProperty ;
     rdfs:label "Deklaruota"@lt, "Declared in"@en ;
     rdfs:domain org:Membership ;
     rdfs:range ltlod:InterestDeclaration ;
-    ldh:inverseView :DeclaredTies ;
     rdfs:isDefinedBy : .
 
 ltlod:organizationName a owl:DatatypeProperty ;
@@ -714,7 +696,6 @@ ltlod:workplaceName a owl:DatatypeProperty ;
 dct:subject a rdf:Property ;
     rdfs:label "Sritis"@lt, "Subject"@en ;
     rdfs:range skos:Concept ;
-    ldh:inverseView :AreaLobbying ;
     rdfs:isDefinedBy : .
 
 schema:value a owl:DatatypeProperty ;
@@ -727,40 +708,35 @@ schema:currency a owl:DatatypeProperty ;
     rdfs:isDefinedBy : .
 
 # Seimas election results (etl/elections/mappings/*.rq). Each link that needs its own
-# 1:N listing has its own property (views attach per property).
+# 1:N listing has its own property (the view's query joins on it).
 ltlod:electedTerm a owl:ObjectProperty ;
     rdfs:label "Renkama kadencija"@lt, "Elected term"@en ;
     rdfs:domain ltlod:Election ;
     rdfs:range eli-dl:ParliamentaryTerm ;
-    ldh:inverseView :TermElections ;
     rdfs:isDefinedBy : .
 
 ltlod:election a owl:ObjectProperty ;
     rdfs:label "Rinkimai"@lt, "Election"@en ;
     rdfs:domain ltlod:ConstituencyContest ;
     rdfs:range ltlod:Election ;
-    ldh:inverseView :ElectionContests ;
     rdfs:isDefinedBy : .
 
 ltlod:constituency a owl:ObjectProperty ;
     rdfs:label "Apygarda"@lt, "Constituency"@en ;
     rdfs:domain ltlod:ConstituencyContest ;
     rdfs:range ltlod:ElectoralDistrict ;
-    ldh:inverseView :ConstituencyContests ;
     rdfs:isDefinedBy : .
 
 ltlod:candidate a owl:ObjectProperty ;
     rdfs:label "Kandidatas"@lt, "Candidate"@en ;
     rdfs:domain ltlod:CandidateResult ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :PersonCandidacies ;
     rdfs:isDefinedBy : .
 
 ltlod:party a owl:ObjectProperty ;
     rdfs:label "Partija"@lt, "Party"@en ;
     rdfs:domain ltlod:PartyListResult ;
     rdfs:range schema:PoliticalParty ;
-    ldh:inverseView :PartyListResults ;
     rdfs:isDefinedBy : .
 
 ltlod:contest a owl:ObjectProperty ;
@@ -850,7 +826,6 @@ ltlod:inElection a owl:ObjectProperty ;
     rdfs:label "Rinkimai"@lt, "Election"@en ;
     rdfs:domain ltlod:CampaignParticipant ;
     rdfs:range ltlod:Election ;
-    ldh:inverseView :ElectionCampaigns ;
     rdfs:isDefinedBy : .
 
 # whose campaign it is: the candidate (a Seimas person) or the party
@@ -858,7 +833,6 @@ ltlod:campaignOf a owl:ObjectProperty ;
     rdfs:label "Kieno kampanija"@lt, "Campaign of"@en ;
     rdfs:domain ltlod:CampaignParticipant ;
     rdfs:range foaf:Person, schema:PoliticalParty ;
-    ldh:inverseView :Campaigns ;
     rdfs:isDefinedBy : .
 
 ltlod:candidacy a owl:ObjectProperty ;
@@ -871,28 +845,24 @@ ltlod:recipient a owl:ObjectProperty ;
     rdfs:label "Gavėjas"@lt, "Recipient"@en ;
     rdfs:domain [ owl:unionOf ( ltlod:CampaignDonation ltlod:CampaignIncomeTotal ) ] ;
     rdfs:range ltlod:CampaignParticipant ;
-    ldh:inverseView :ParticipantIncome ;
     rdfs:isDefinedBy : .
 
 ltlod:payer a owl:ObjectProperty ;
     rdfs:label "Mokėtojas"@lt, "Payer"@en ;
     rdfs:domain [ owl:unionOf ( ltlod:CampaignExpense ltlod:CampaignExpenseTotal ) ] ;
     rdfs:range ltlod:CampaignParticipant ;
-    ldh:inverseView :ParticipantExpenses ;
     rdfs:isDefinedBy : .
 
 ltlod:donor a owl:ObjectProperty ;
     rdfs:label "Aukotojas"@lt, "Donor"@en ;
     rdfs:domain ltlod:CampaignDonation ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :CampaignDonationsMade ;
     rdfs:isDefinedBy : .
 
 ltlod:provider a owl:ObjectProperty ;
     rdfs:label "Paslaugų teikėjas"@lt, "Service provider"@en ;
     rdfs:domain ltlod:CampaignExpense ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :CampaignServicesProvided ;
     rdfs:isDefinedBy : .
 
 ltlod:campaignName a owl:DatatypeProperty ;
@@ -963,7 +933,6 @@ ltlod:employer a owl:ObjectProperty, qb:DimensionProperty ;
     rdfs:label "Darbdavys"@lt, "Employer"@en ;
     rdfs:domain qb:Observation ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :EmployerObservations ;
     rdfs:isDefinedBy : .
 
 ltlod:insuredCount a owl:DatatypeProperty, qb:MeasureProperty ;
@@ -1021,7 +990,6 @@ ltlod:taxpayer a owl:ObjectProperty, qb:DimensionProperty ;
     rdfs:label "Mokesčių mokėtojas"@lt, "Taxpayer"@en ;
     rdfs:domain qb:Observation ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :TaxpayerRecord ;
     rdfs:isDefinedBy : .
 
 ltlod:arrears a owl:DatatypeProperty, qb:MeasureProperty ;
@@ -1064,7 +1032,6 @@ ltlod:insolvent a owl:ObjectProperty ;
     rdfs:label "Nemoki įmonė"@lt, "Insolvent company"@en ;
     rdfs:domain ltlod:InsolvencyProceeding ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :InsolvencyProceedings ;
     rdfs:isDefinedBy : .
 
 ltlod:companyCode a owl:DatatypeProperty ;
@@ -1136,14 +1103,12 @@ ltlod:beneficiary a owl:ObjectProperty ;
     rdfs:label "Paramos gavėjas"@lt, "Beneficiary"@en ;
     rdfs:domain ltlod:EUFundingContract ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :EUFundingAsBeneficiary ;
     rdfs:isDefinedBy : .
 
 ltlod:fundingPartner a owl:ObjectProperty ;
     rdfs:label "Projekto partneris"@lt, "Project partner"@en ;
     rdfs:domain ltlod:EUFundingContract ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :EUFundingAsPartner ;
     rdfs:isDefinedBy : .
 
 ltlod:beneficiaryCode a owl:DatatypeProperty ;
@@ -1209,14 +1174,12 @@ ltlod:spendingBuyer a owl:ObjectProperty ;
     rdfs:label "Pirkėjas"@lt, "Buyer"@en ;
     rdfs:domain ltlod:SpendingAggregate ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :SpendingAsBuyer ;
     rdfs:isDefinedBy : .
 
 ltlod:spendingSupplier a owl:ObjectProperty ;
     rdfs:label "Tiekėjas"@lt, "Supplier"@en ;
     rdfs:domain ltlod:SpendingAggregate ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :SpendingAsSupplier ;
     rdfs:isDefinedBy : .
 
 ltlod:invoiceCount a owl:DatatypeProperty ;
@@ -1243,13 +1206,12 @@ dct:date a owl:DatatypeProperty ;
     rdfs:isDefinedBy : .
 
 # org:member points from an n-ary org:Membership to the person; its inverse view
-# gathers a person's memberships into one table (rdfs:range foaf:Person is the
-# view-discovery hint — LDH surfaces :Memberships on every foaf:Person instance).
+# gathers a person's memberships into one table (:Memberships ldh:appliesTo
+# foaf:Person — LDH surfaces it on every foaf:Person instance).
 org:member a owl:ObjectProperty ;
     rdfs:label "Narys"@lt, "Member"@en ;
     rdfs:domain org:Membership ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :Memberships, :PersonTerms ;
     rdfs:isDefinedBy : .
 
 # org:role / org:memberDuring carry no view but are labelled so the memberships
@@ -1266,16 +1228,14 @@ org:memberDuring a owl:ObjectProperty ;
     rdfs:range time:Interval ;
     rdfs:isDefinedBy : .
 
-# Seimas calendar links. Each carries its own view, and none reuses
-# dct:isPartOf: LDH attaches every inverseView of a property to every type in its
-# rdfs:range, and dct:isPartOf already carries :SubUnits for admin units.
+# Seimas calendar links. Each has its own view, and none reuses
+# dct:isPartOf: the :SubUnits view of admin units already joins on it.
 
 # sessions/sittings/votes -> the Seimas; the view lists the Seimas' terms
 eli-dl:had_responsible_organization a owl:ObjectProperty ;
     rdfs:label "Atsakinga institucija"@lt, "Responsible organization"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range cv:PublicOrganisation ;
-    ldh:inverseView :Terms ;
     rdfs:isDefinedBy : .
 
 # sessions/sittings/votes -> their term; the view lists the term's sessions
@@ -1283,7 +1243,6 @@ eli-dl:parliamentary_term a owl:ObjectProperty ;
     rdfs:label "Kadencija"@lt, "Parliamentary term"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range eli-dl:ParliamentaryTerm ;
-    ldh:inverseView :Sessions ;
     rdfs:isDefinedBy : .
 
 # an MP's seat (tenure org:Membership) -> its term (persons.rq); the view lists
@@ -1292,7 +1251,6 @@ epvoc:memberDuringParliamentaryTerm a owl:ObjectProperty ;
     rdfs:label "Kadencija"@lt, "Parliamentary term"@en ;
     rdfs:domain org:Membership ;
     rdfs:range eli-dl:ParliamentaryTerm ;
-    ldh:inverseView :TermMembers ;
     rdfs:isDefinedBy : .
 
 # sitting -> its session; the view lists the session's sittings
@@ -1300,18 +1258,17 @@ eli-dl:forms_part_of a owl:ObjectProperty ;
     rdfs:label "Sesija"@lt, "Forms part of"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range schema:EventSeries ;
-    ldh:inverseView :Sittings ;
     rdfs:isDefinedBy : .
 
 # session/sitting -> its type concept; the views list the activities of a type.
-# The range keeps them off other SKOS concept pages (activity-types concepts are
-# skos:Concept + eli-dl:ActivityType); a type is either a session or a sitting
-# type, so only one of the two (non-empty) views shows.
+# Their ldh:appliesTo eli-dl:ActivityType keeps them off other SKOS concept pages
+# (activity-types concepts are skos:Concept + eli-dl:ActivityType); a type is
+# either a session or a sitting type, so only one of the two (non-empty) views
+# shows.
 eli-dl:had_activity_type a owl:ObjectProperty ;
     rdfs:label "Tipas"@lt, "Activity type"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range eli-dl:ActivityType ;
-    ldh:inverseView :SittingsOfType, :SessionsOfType ;
     rdfs:isDefinedBy : .
 
 # Seimas votes. vote -> its sitting is schema:superEvent rather than
@@ -1320,19 +1277,17 @@ eli-dl:decision_method a owl:ObjectProperty ;
     rdfs:label "Balsavimo būdas"@lt, "Decision method"@en ;
     rdfs:domain eli-dl:Decision ;
     rdfs:range eli-dl:DecisionMethod ;
-    ldh:inverseView :VotesOfMethod ;
     rdfs:isDefinedBy : .
 
 # vote -> sitting, agenda item -> sitting, and vote -> the agenda item it was held
-# on. eli-dl:Activity in the range puts both views on agenda item pages too (an
-# item is a plain eli-dl:Activity): :SittingVotes then lists the item's votes, and
+# on. eli-dl:Activity in their ldh:appliesTo puts both views on agenda item pages
+# too (an item is a plain eli-dl:Activity): :SittingVotes then lists the item's votes, and
 # :SittingAgendaItems finds nothing there and stays hidden (on sessions, also
 # eli-dl:Activity, both stay hidden).
 schema:superEvent a owl:ObjectProperty ;
     rdfs:label "Posėdis"@lt, "Super event"@en ;
     rdfs:domain [ owl:unionOf ( eli-dl:Vote eli-dl:Activity ) ] ;
     rdfs:range schema:Event, eli-dl:Activity ;
-    ldh:inverseView :SittingVotes, :SittingAgendaItems ;
     rdfs:isDefinedBy : .
 
 # agenda item -> the bill(s) it considers; the bill page lists the items and,
@@ -1341,7 +1296,6 @@ eli-dl:involved_work a owl:ObjectProperty ;
     rdfs:label "Svarstomas projektas"@lt, "Bill considered"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range eli-dl:DraftLegislationWork ;
-    ldh:inverseView :BillAgendaItems, :BillVotes ;
     rdfs:isDefinedBy : .
 
 # bill -> the members who initiated it
@@ -1349,7 +1303,6 @@ eli-dl:legislative_process_work_creator a owl:ObjectProperty ;
     rdfs:label "Iniciatorius"@lt, "Initiator"@en ;
     rdfs:domain eli-dl:DraftLegislationWork ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :PersonBills ;
     rdfs:isDefinedBy : .
 
 # agenda item -> the members who spoke on it
@@ -1357,14 +1310,12 @@ eli-dl:had_participant_person a owl:ObjectProperty ;
     rdfs:label "Kalbėjo"@lt, "Speaker"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :PersonSpeeches ;
     rdfs:isDefinedBy : .
 
 eli-dl:occured_at_stage a owl:ObjectProperty ;
     rdfs:label "Stadija"@lt, "Stage"@en ;
     rdfs:domain eli-dl:Activity ;
     rdfs:range eli-dl:ProcessStage ;
-    ldh:inverseView :StageAgendaItems ;
     rdfs:isDefinedBy : .
 
 # vote -> person, one property per choice, so each choice gets its own view on
@@ -1373,21 +1324,18 @@ eli-dl:had_voter_favor a owl:ObjectProperty ;
     rdfs:label "Balsavo už"@lt, "Voted in favor"@en ;
     rdfs:domain eli-dl:Vote ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :VotesInFavor ;
     rdfs:isDefinedBy : .
 
 eli-dl:had_voter_against a owl:ObjectProperty ;
     rdfs:label "Balsavo prieš"@lt, "Voted against"@en ;
     rdfs:domain eli-dl:Vote ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :VotesAgainst ;
     rdfs:isDefinedBy : .
 
 eli-dl:had_voter_abstention a owl:ObjectProperty ;
     rdfs:label "Susilaikė"@lt, "Abstained"@en ;
     rdfs:domain eli-dl:Vote ;
     rdfs:range foaf:Person ;
-    ldh:inverseView :VotesAbstained ;
     rdfs:isDefinedBy : .
 
 # Calendar links. A dated sitting or vote -> its calendar day (both views show on
@@ -1400,14 +1348,12 @@ dct:temporal a owl:ObjectProperty ;
     rdfs:label "Laikas"@lt, "Time"@en ;
     rdfs:domain [ owl:unionOf ( schema:Event eli-dl:Vote eli-dl:Activity eli-dl:DraftLegislationWork time:Instant ltlod:AssetDeclaration ltlod:CampaignDonation ltlod:CampaignExpense epo:Contract ltlod:LobbyingDeclaration ltlod:Lobbyist qb:Observation ltlod:LandAcquisitionApplication ltlod:LandAcquisitionDecision ltlod:EUFundingContract ltlod:SpendingAggregate ) ] ;
     rdfs:range dct:PeriodOfTime ;
-    ldh:inverseView :DaySittings, :DayVotes, :DayAgendaItems, :DayBills, :DayTerms, :DaySessions, :DayMembershipsBegan, :DayMembershipsEnded, :YearDeclarations, :DayRegistrations, :DayDeregistrations, :DayElections, :DayCampaignDonations, :DayCampaignExpenses, :DayFacilityRegistrations, :DayContracts, :DayLobbying, :DayLobbyistRegistrations, :DayInterestTies, :MonthEmployers, :DayLandApplications, :DayLandDecisions, :YearLandTotals, :DayInsolvencyProceedings, :DayEUFunding ;
     rdfs:isDefinedBy : .
 
 time:intervalIn a owl:ObjectProperty ;
     rdfs:label "Priklauso laikotarpiui"@lt, "Interval in"@en ;
     rdfs:domain time:DateTimeInterval ;
     rdfs:range time:DateTimeInterval ;
-    ldh:inverseView :CalendarDays ;
     rdfs:isDefinedBy : .
 
 # label-only (facet pills, sort options, property columns)
@@ -1625,7 +1571,6 @@ dct:description a rdf:Property ;
 dct:type a rdf:Property ;
     rdfs:label "Tipas"@lt, "Type"@en ;
     rdfs:range skos:Concept ;
-    ldh:inverseView :HolidayDays, :EducationOfType, :HeritageOfKind ;
     rdfs:isDefinedBy : .
 
 # objects are either taxonomies/ concepts or the EU atu-type IRIs, on purpose
@@ -1740,13 +1685,12 @@ org:hasRegisteredSite a rdf:Property ;
 # Public procurement contracts (ePO role pattern): contract -> epo:bindsBuyer /
 # epo:bindsContractor -> role -> epo:playedBy -> the organisation. The organisation's
 # two contract views hang off epo:playedBy (the property whose object is the
-# organisation); each finds only its own role and stays hidden when empty. The range
-# targets legal entities (JAR) — the described non-JAR -org fragments get no view.
+# organisation); each finds only its own role and stays hidden when empty. They apply
+# to legal entities (JAR) — the described non-JAR -org fragments get no view.
 epo:playedBy a owl:ObjectProperty ;
     rdfs:label "Vaidmenį atlieka"@lt, "Played by"@en ;
     rdfs:domain [ owl:unionOf ( epo:Buyer epo:Contractor ) ] ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :ContractsAsBuyer, :ContractsAsContractor ;
     rdfs:isDefinedBy : .
 
 epo:bindsBuyer a owl:ObjectProperty ;
@@ -1805,13 +1749,12 @@ epo:hasLegalName a owl:DatatypeProperty ;
 
 # facility -> the JAR legal entity that runs it (for a school branch without its own
 # JAR code: the parent institution's). Its own term so the legal entity's view
-# attaches to this relationship only (views attach per property).
+# lists this relationship only (the view's query joins on it).
 ltlod:legalEntity a owl:ObjectProperty ;
     rdfs:label "Juridinis asmuo"@lt, "Legal entity"@en ;
     rdfs:subPropertyOf org:linkedTo ;
     rdfs:domain [ owl:unionOf ( schema:EducationalOrganization schema:MedicalOrganization ) ] ;
     rdfs:range rov:RegisteredOrganization ;
-    ldh:inverseView :LegalEntityFacilities ;
     rdfs:isDefinedBy : .
 
 ltlod:licence a owl:ObjectProperty ;
@@ -1824,21 +1767,18 @@ ltlod:protectionStatus a owl:ObjectProperty ;
     rdfs:label "Apsaugos statusas"@lt, "Protection status"@en ;
     rdfs:domain schema:LandmarksOrHistoricalBuildings ;
     rdfs:range skos:Concept ;
-    ldh:inverseView :HeritageOfStatus ;
     rdfs:isDefinedBy : .
 
 ltlod:significance a owl:ObjectProperty ;
     rdfs:label "Reikšmingumo lygmuo"@lt, "Level of significance"@en ;
     rdfs:domain schema:LandmarksOrHistoricalBuildings ;
     rdfs:range skos:Concept ;
-    ldh:inverseView :HeritageOfSignificance ;
     rdfs:isDefinedBy : .
 
 # heritage object -> its valuable-property kinds (taxonomies/heritage-values/)
 dct:subject a rdf:Property ;
     rdfs:label "Vertingųjų savybių pobūdis"@lt, "Valuable properties"@en ;
     rdfs:range skos:Concept ;
-    ldh:inverseView :HeritageWithValue ;
     rdfs:isDefinedBy : .
 
 # school branch -> its parent institution
@@ -1846,7 +1786,6 @@ org:subOrganizationOf a owl:ObjectProperty ;
     rdfs:label "Priklauso organizacijai"@lt, "Sub-organization of"@en ;
     rdfs:domain schema:EducationalOrganization ;
     rdfs:range schema:EducationalOrganization ;
-    ldh:inverseView :Branches ;
     rdfs:isDefinedBy : .
 
 # member of a heritage complex -> the complex
@@ -1854,7 +1793,6 @@ schema:containedInPlace a owl:ObjectProperty ;
     rdfs:label "Komplekso dalis"@lt, "Contained in place"@en ;
     rdfs:domain schema:LandmarksOrHistoricalBuildings ;
     rdfs:range schema:LandmarksOrHistoricalBuildings ;
-    ldh:inverseView :ComplexParts ;
     rdfs:isDefinedBy : .
 
 locn:address a owl:ObjectProperty ;
@@ -1916,6 +1854,7 @@ locn:postCode a rdf:Property ;
     dct:title "Sudedamieji vienetai"@lt, "Constituent units"@en ;
     spin:query :SelectSubUnits ;
     ac:mode ac:MapMode ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1945,6 +1884,7 @@ ORDER BY ?unit
 :OrganizationsHere a ldh:View ;
     dct:title "Čia registruotos organizacijos"@lt, "Organizations registered here"@en ;
     spin:query :SelectOrganizationsHere ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -1973,6 +1913,7 @@ ORDER BY ?org
 :OrganizationsOnStreet a ldh:View ;
     dct:title "Šioje gatvėje registruotos organizacijos"@lt, "Organizations registered on this street"@en ;
     spin:query :SelectOrganizationsOnStreet ;
+    ldh:appliesTo dct:Location ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2004,6 +1945,7 @@ ORDER BY ?org
     dct:title "Dabartiniai nariai"@lt, "Current members"@en ;
     spin:query :SelectCurrentMembers ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo cv:AdminUnit, cv:PublicOrganisation, org:OrganizationalUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2036,6 +1978,7 @@ ORDER BY ?familyName ?givenName
     dct:title "Buvę nariai"@lt, "Former members"@en ;
     spin:query :SelectFormerMembers ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo cv:AdminUnit, cv:PublicOrganisation, org:OrganizationalUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2074,6 +2017,7 @@ ORDER BY ?familyName ?givenName
     dct:title "Pareigas ėjo"@lt, "Office holders"@en ;
     spin:query :SelectOfficeholders ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo cv:AdminUnit, cv:PublicOrganisation, org:OrganizationalUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2101,6 +2045,7 @@ ORDER BY ?membership
 :Units a ldh:View ;
     dct:title "Padaliniai"@lt, "Units"@en ;
     spin:query :SelectUnits ;
+    ldh:appliesTo cv:PublicOrganisation ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2122,6 +2067,7 @@ ORDER BY ?unit
     dct:title "Iškelti Seimo nariai"@lt, "Nominated members of the Seimas"@en ;
     spin:query :SelectNominatedMembers ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo schema:PoliticalParty ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2151,6 +2097,7 @@ ORDER BY ?familyName ?givenName
     dct:title "Šioje apygardoje išrinkti Seimo nariai"@lt, "Members elected in this district"@en ;
     spin:query :SelectMembersElectedHere ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo ltlod:ElectoralDistrict ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2182,6 +2129,7 @@ ORDER BY ?familyName ?givenName
 :PersonTerms a ldh:View ;
     dct:title "Kadencijos"@lt, "Parliamentary terms"@en ;
     spin:query :SelectPersonTerms ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2214,6 +2162,7 @@ ORDER BY DESC(?label)
     dct:title "Pareigos ir narystės"@lt, "Positions and memberships"@en ;
     spin:query :SelectMemberships ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2240,6 +2189,7 @@ ORDER BY ?membership
 :Terms a ldh:View ;
     dct:title "Kadencijos"@lt, "Parliamentary terms"@en ;
     spin:query :SelectTerms ;
+    ldh:appliesTo cv:PublicOrganisation ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2266,6 +2216,7 @@ ORDER BY DESC(?label)
 :Sessions a ldh:View ;
     dct:title "Sesijos"@lt, "Sessions"@en ;
     spin:query :SelectSessions ;
+    ldh:appliesTo eli-dl:ParliamentaryTerm ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2294,6 +2245,7 @@ ORDER BY ?start
     dct:title "Kadencijos Seimo nariai"@lt, "Members of the Seimas in this term"@en ;
     spin:query :SelectTermMembers ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo eli-dl:ParliamentaryTerm ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2324,6 +2276,7 @@ ORDER BY ?familyName ?givenName
 :Sittings a ldh:View ;
     dct:title "Plenariniai posėdžiai"@lt, "Plenary sittings"@en ;
     spin:query :SelectSittings ;
+    ldh:appliesTo schema:EventSeries ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2347,6 +2300,7 @@ ORDER BY ?date ?sitting
 :SittingsOfType a ldh:View ;
     dct:title "Šio tipo posėdžiai"@lt, "Sittings of this type"@en ;
     spin:query :SelectSittingsOfType ;
+    ldh:appliesTo eli-dl:ActivityType ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2371,6 +2325,7 @@ ORDER BY DESC(?date)
 :SessionsOfType a ldh:View ;
     dct:title "Šio tipo sesijos"@lt, "Sessions of this type"@en ;
     spin:query :SelectSessionsOfType ;
+    ldh:appliesTo eli-dl:ActivityType ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2396,6 +2351,7 @@ ORDER BY DESC(?start)
 :SittingVotes a ldh:View ;
     dct:title "Balsavimai"@lt, "Votes"@en ;
     spin:query :SelectSittingVotes ;
+    ldh:appliesTo eli-dl:Activity, schema:Event ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2420,6 +2376,7 @@ ORDER BY ?start
 :VotesOfMethod a ldh:View ;
     dct:title "Šiuo būdu priimti sprendimai"@lt, "Votes by this method"@en ;
     spin:query :SelectVotesOfMethod ;
+    ldh:appliesTo eli-dl:DecisionMethod ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2444,6 +2401,7 @@ ORDER BY DESC(?start)
 :VotesInFavor a ldh:View ;
     dct:title "Balsavo už"@lt, "Voted in favor"@en ;
     spin:query :SelectVotesInFavor ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2468,6 +2426,7 @@ ORDER BY DESC(?start)
 :VotesAgainst a ldh:View ;
     dct:title "Balsavo prieš"@lt, "Voted against"@en ;
     spin:query :SelectVotesAgainst ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2492,6 +2451,7 @@ ORDER BY DESC(?start)
 :VotesAbstained a ldh:View ;
     dct:title "Susilaikė"@lt, "Abstained"@en ;
     spin:query :SelectVotesAbstained ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2522,6 +2482,7 @@ ORDER BY DESC(?start)
     dct:title "Kalendorius"@lt, "Calendar"@en ;
     spin:query :SelectCalendarDays ;
     ac:mode ltlod:CalendarMode ;
+    ldh:appliesTo time:DateTimeInterval ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2562,6 +2523,7 @@ ltlod:CalendarMode a ac:Mode ;
 :DaySittings a ldh:View ;
     dct:title "Plenariniai posėdžiai"@lt, "Plenary sittings"@en ;
     spin:query :SelectDaySittings ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2588,6 +2550,7 @@ ORDER BY ?sitting
 :DayVotes a ldh:View ;
     dct:title "Balsavimai"@lt, "Votes"@en ;
     spin:query :SelectDayVotes ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2612,6 +2575,7 @@ ORDER BY ?start
 :HolidayDays a ldh:View ;
     dct:title "Dienos"@lt, "Days"@en ;
     spin:query :SelectHolidayDays ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2636,6 +2600,7 @@ ORDER BY DESC(?id)
 :DayTerms a ldh:View ;
     dct:title "Kadencijos pradžia ar pabaiga"@lt, "Terms beginning or ending"@en ;
     spin:query :SelectDayTerms ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2661,6 +2626,7 @@ ORDER BY ?term
 :DaySessions a ldh:View ;
     dct:title "Sesijų pradžia ar pabaiga"@lt, "Sessions beginning or ending"@en ;
     spin:query :SelectDaySessions ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2691,6 +2657,7 @@ ORDER BY ?session
     dct:title "Pradėjo narystę ar pareigas"@lt, "Memberships begun"@en ;
     spin:query :SelectDayMembershipsBegan ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2721,6 +2688,7 @@ ORDER BY ?familyName ?givenName
     dct:title "Baigė narystę ar pareigas"@lt, "Memberships ended"@en ;
     spin:query :SelectDayMembershipsEnded ;
     ac:mode ac:GridMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2753,6 +2721,7 @@ ORDER BY ?familyName ?givenName
 :DayRegistrations a ldh:View ;
     dct:title "Įregistruoti juridiniai asmenys"@lt, "Legal entities registered"@en ;
     spin:query :SelectDayRegistrations ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2778,6 +2747,7 @@ ORDER BY ?org
 :DayDeregistrations a ldh:View ;
     dct:title "Išregistruoti juridiniai asmenys"@lt, "Legal entities deregistered"@en ;
     spin:query :SelectDayDeregistrations ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2807,6 +2777,7 @@ ORDER BY ?org
 :PersonDeclarations a ldh:View ;
     dct:title "Turto deklaracijos"@lt, "Property declarations"@en ;
     spin:query :SelectPersonDeclarations ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2831,6 +2802,7 @@ ORDER BY DESC(?year)
 :YearDeclarations a ldh:View ;
     dct:title "Turto deklaracijos"@lt, "Property declarations"@en ;
     spin:query :SelectYearDeclarations ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2859,6 +2831,7 @@ ORDER BY ?declarant
 :SittingAgendaItems a ldh:View ;
     dct:title "Svarstyti klausimai"@lt, "Agenda items"@en ;
     spin:query :SelectSittingAgendaItems ;
+    ldh:appliesTo eli-dl:Activity, schema:Event ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2882,6 +2855,7 @@ ORDER BY ?order
 :BillAgendaItems a ldh:View ;
     dct:title "Svarstymas Seimo posėdžiuose"@lt, "Considered in plenary"@en ;
     spin:query :SelectBillAgendaItems ;
+    ldh:appliesTo eli-dl:DraftLegislationWork ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2906,6 +2880,7 @@ ORDER BY ?date
 :BillVotes a ldh:View ;
     dct:title "Balsavimai"@lt, "Votes"@en ;
     spin:query :SelectBillVotes ;
+    ldh:appliesTo eli-dl:DraftLegislationWork ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2932,6 +2907,7 @@ ORDER BY ?start
 :PersonBills a ldh:View ;
     dct:title "Inicijuoti teisės aktų projektai"@lt, "Bills initiated"@en ;
     spin:query :SelectPersonBills ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2954,6 +2930,7 @@ ORDER BY DESC(?date)
 :PersonSpeeches a ldh:View ;
     dct:title "Kalbėjo svarstant"@lt, "Spoke on"@en ;
     spin:query :SelectPersonSpeeches ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -2977,6 +2954,7 @@ ORDER BY DESC(?date)
 :StageAgendaItems a ldh:View ;
     dct:title "Šioje stadijoje svarstyti klausimai"@lt, "Agenda items at this stage"@en ;
     spin:query :SelectStageAgendaItems ;
+    ldh:appliesTo eli-dl:ProcessStage ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3001,6 +2979,7 @@ ORDER BY DESC(?date)
 :DayAgendaItems a ldh:View ;
     dct:title "Svarstyti klausimai"@lt, "Agenda items"@en ;
     spin:query :SelectDayAgendaItems ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3026,6 +3005,7 @@ ORDER BY ?sitting ?order
 :DayBills a ldh:View ;
     dct:title "Užregistruoti teisės aktų projektai"@lt, "Bills registered"@en ;
     spin:query :SelectDayBills ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3052,6 +3032,7 @@ ORDER BY ?bill
 :TermElections a ldh:View ;
     dct:title "Rinkimai"@lt, "Elections"@en ;
     spin:query :SelectTermElections ;
+    ldh:appliesTo eli-dl:ParliamentaryTerm ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3072,6 +3053,7 @@ WHERE
     dct:title "Rinkimai apygardose"@lt, "Constituency contests"@en ;
     spin:query :SelectElectionContests ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo ltlod:Election ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3095,6 +3077,7 @@ ORDER BY ?constituency
 :ConstituencyContests a ldh:View ;
     dct:title "Rinkimų rezultatai"@lt, "Election results"@en ;
     spin:query :SelectConstituencyContests ;
+    ldh:appliesTo ltlod:ElectoralDistrict ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3119,6 +3102,7 @@ ORDER BY ?election
     dct:title "Kandidatavimas vienmandatėse apygardose"@lt, "Single-member candidacies"@en ;
     spin:query :SelectPersonCandidacies ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3144,6 +3128,7 @@ ORDER BY ?round
     dct:title "Sąrašo rezultatai apygardose"@lt, "Party-list results by constituency"@en ;
     spin:query :SelectPartyListResults ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo schema:PoliticalParty ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3167,6 +3152,7 @@ ORDER BY DESC(?voteShare)
 :DayElections a ldh:View ;
     dct:title "Rinkimai"@lt, "Elections"@en ;
     spin:query :SelectDayElections ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3192,6 +3178,7 @@ WHERE
     dct:title "Politinės kampanijos dalyviai"@lt, "Campaign participants"@en ;
     spin:query :SelectElectionCampaigns ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo ltlod:Election ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3215,6 +3202,7 @@ ORDER BY ?participant
 :Campaigns a ldh:View ;
     dct:title "Politinių kampanijų finansai"@lt, "Campaign finance"@en ;
     spin:query :SelectCampaigns ;
+    ldh:appliesTo foaf:Person, schema:PoliticalParty ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3239,6 +3227,7 @@ ORDER BY DESC(?campaign)
     dct:title "Pajamos"@lt, "Income"@en ;
     spin:query :SelectParticipantIncome ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo ltlod:CampaignParticipant ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3265,6 +3254,7 @@ ORDER BY DESC(?value)
     dct:title "Išlaidos"@lt, "Expenses"@en ;
     spin:query :SelectParticipantExpenses ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo ltlod:CampaignParticipant ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3291,6 +3281,7 @@ ORDER BY DESC(?value)
     dct:title "Įnašai į politines kampanijas"@lt, "Contributions to political campaigns"@en ;
     spin:query :SelectCampaignDonationsMade ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3318,6 +3309,7 @@ ORDER BY DESC(?value)
     dct:title "Paslaugos politinėms kampanijoms"@lt, "Services to political campaigns"@en ;
     spin:query :SelectCampaignServicesProvided ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3345,6 +3337,7 @@ ORDER BY DESC(?value)
     dct:title "Įnašai į politines kampanijas"@lt, "Campaign contributions"@en ;
     spin:query :SelectDayCampaignDonations ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3352,6 +3345,7 @@ ORDER BY DESC(?value)
     dct:title "Politinių kampanijų išlaidos"@lt, "Campaign expenses"@en ;
     spin:query :SelectDayCampaignExpenses ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3405,6 +3399,7 @@ ORDER BY DESC(?value)
     dct:title "Švietimo įstaigos"@lt, "Educational institutions"@en ;
     spin:query :SelectEducationHere ;
     ac:mode ac:MapMode ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3434,6 +3429,7 @@ ORDER BY ?name
 :HealthCareHere a ldh:View ;
     dct:title "Sveikatos priežiūros įstaigos"@lt, "Health-care institutions"@en ;
     spin:query :SelectHealthCareHere ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3461,6 +3457,7 @@ ORDER BY ?name
 :HeritageHere a ldh:View ;
     dct:title "Kultūros paveldas"@lt, "Cultural heritage"@en ;
     spin:query :SelectHeritageHere ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3488,6 +3485,7 @@ ORDER BY ?name
 :LegalEntityFacilities a ldh:View ;
     dct:title "Įstaigos"@lt, "Facilities"@en ;
     spin:query :SelectLegalEntityFacilities ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3512,6 +3510,7 @@ ORDER BY ?name
     dct:title "Skyriai"@lt, "Branches"@en ;
     spin:query :SelectBranches ;
     ac:mode ac:MapMode ;
+    ldh:appliesTo schema:EducationalOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3535,6 +3534,7 @@ ORDER BY ?name
 :ComplexParts a ldh:View ;
     dct:title "Komplekso dalys"@lt, "Parts of the complex"@en ;
     spin:query :SelectComplexParts ;
+    ldh:appliesTo schema:LandmarksOrHistoricalBuildings ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3563,6 +3563,7 @@ ORDER BY ?name
     dct:title "Švietimo įstaigos"@lt, "Educational institutions"@en ;
     spin:query :SelectEducationOfType ;
     ac:mode ac:MapMode ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3587,6 +3588,7 @@ ORDER BY ?name
 :HeritageOfKind a ldh:View ;
     dct:title "Kultūros paveldo objektai"@lt, "Cultural heritage objects"@en ;
     spin:query :SelectHeritageOfKind ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3613,6 +3615,7 @@ ORDER BY ?name
 :HeritageOfStatus a ldh:View ;
     dct:title "Kultūros paveldo objektai"@lt, "Cultural heritage objects"@en ;
     spin:query :SelectHeritageOfStatus ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3635,6 +3638,7 @@ ORDER BY ?name
 :HeritageOfSignificance a ldh:View ;
     dct:title "Kultūros paveldo objektai"@lt, "Cultural heritage objects"@en ;
     spin:query :SelectHeritageOfSignificance ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3658,6 +3662,7 @@ ORDER BY ?name
 :HeritageWithValue a ldh:View ;
     dct:title "Kultūros paveldo objektai"@lt, "Cultural heritage objects"@en ;
     spin:query :SelectHeritageWithValue ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3684,6 +3689,7 @@ ORDER BY ?name
 :DayFacilityRegistrations a ldh:View ;
     dct:title "Įregistruotos ar išregistruotos įstaigos ir objektai"@lt, "Facilities registered or deregistered"@en ;
     spin:query :SelectDayFacilityRegistrations ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3719,6 +3725,7 @@ ORDER BY ?facility
 :ContractsAsBuyer a ldh:View ;
     dct:title "Pirkimų sutartys (perkančioji organizacija)"@lt, "Procurement contracts (as buyer)"@en ;
     spin:query :SelectContractsAsBuyer ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3742,6 +3749,7 @@ ORDER BY DESC(?date)
 :ContractsAsContractor a ldh:View ;
     dct:title "Pirkimų sutartys (tiekėjas)"@lt, "Procurement contracts (as contractor)"@en ;
     spin:query :SelectContractsAsContractor ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3766,6 +3774,7 @@ ORDER BY DESC(?date)
 :DayContracts a ldh:View ;
     dct:title "Pirkimų sutartys"@lt, "Procurement contracts"@en ;
     spin:query :SelectDayContracts ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3793,6 +3802,7 @@ ORDER BY ?title
 :LobbyistDeclarations a ldh:View ;
     dct:title "Lobistinės veiklos deklaracijos"@lt, "Lobbying declarations"@en ;
     spin:query :SelectLobbyistDeclarations ;
+    ldh:appliesTo ltlod:Lobbyist ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3815,6 +3825,7 @@ ORDER BY DESC(?date)
 :AgentLobbyistRegistrations a ldh:View ;
     dct:title "Lobistų sąraše"@lt, "In the lobbyist register"@en ;
     spin:query :SelectAgentLobbyistRegistrations ;
+    ldh:appliesTo rov:RegisteredOrganization, foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3836,6 +3847,7 @@ ORDER BY ?lobbyist
 :PersonLobbiedBy a ldh:View ;
     dct:title "Patirta lobistinė įtaka"@lt, "Lobbied by"@en ;
     spin:query :SelectPersonLobbiedBy ;
+    ldh:appliesTo foaf:Person ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3859,6 +3871,7 @@ ORDER BY DESC(?date)
 :InstitutionLobbiedBy a ldh:View ;
     dct:title "Lobistinė veikla"@lt, "Lobbying"@en ;
     spin:query :SelectInstitutionLobbiedBy ;
+    ldh:appliesTo cv:PublicOrganisation, org:OrganizationalUnit, rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3883,6 +3896,7 @@ ORDER BY DESC(?date)
 :DraftActLobbying a ldh:View ;
     dct:title "Lobistinė veikla dėl projekto"@lt, "Lobbying on this draft"@en ;
     spin:query :SelectDraftActLobbying ;
+    ldh:appliesTo eli-dl:DraftLegislationWork ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3905,6 +3919,7 @@ ORDER BY DESC(?date)
 :AreaLobbying a ldh:View ;
     dct:title "Lobistinės veiklos deklaracijos"@lt, "Lobbying declarations"@en ;
     spin:query :SelectAreaLobbying ;
+    ldh:appliesTo skos:Concept ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3928,6 +3943,7 @@ ORDER BY DESC(?date)
 :DayLobbying a ldh:View ;
     dct:title "Lobistinė veikla"@lt, "Lobbying"@en ;
     spin:query :SelectDayLobbying ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3951,6 +3967,7 @@ ORDER BY ?declaration
 :DayLobbyistRegistrations a ldh:View ;
     dct:title "Įrašyti į lobistų sąrašą"@lt, "Lobbyists registered"@en ;
     spin:query :SelectDayLobbyistRegistrations ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -3978,6 +3995,7 @@ ORDER BY ?lobbyist
     dct:title "Deklaravę ryšį su šiuo juridiniu asmeniu"@lt, "Officials who declared a tie"@en ;
     spin:query :SelectInterestedOfficials ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization, cv:AdminUnit, cv:PublicOrganisation, org:OrganizationalUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4002,6 +4020,7 @@ ORDER BY ?role
     dct:title "Darbovietės ir ryšiai su juridiniais asmenimis"@lt, "Workplaces and ties to legal entities"@en ;
     spin:query :SelectDeclaredTies ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo ltlod:InterestDeclaration ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4026,6 +4045,7 @@ ORDER BY ?role
     dct:title "Deklaruoti ryšiai su juridiniais asmenimis"@lt, "Declared ties to legal entities"@en ;
     spin:query :SelectDayInterestTies ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4065,6 +4085,7 @@ ORDER BY ?role
     dct:title "Apdraustieji ir darbo užmokestis (Sodra)"@lt, "Insured persons and wages (Sodra)"@en ;
     spin:query :SelectEmployerObservations ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4097,6 +4118,7 @@ ORDER BY DESC(?month)
     dct:title "Mokesčiai (VMI)"@lt, "Taxes (VMI)"@en ;
     spin:query :SelectTaxpayerRecord ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4124,6 +4146,7 @@ ORDER BY DESC(?date)
     dct:title "Nemokumo bylos"@lt, "Insolvency proceedings"@en ;
     spin:query :SelectInsolvencyProceedings ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4150,6 +4173,7 @@ ORDER BY DESC(?date)
 :DayInsolvencyProceedings a ldh:View ;
     dct:title "Nemokumo bylos"@lt, "Insolvency proceedings"@en ;
     spin:query :SelectDayInsolvencyProceedings ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4179,6 +4203,7 @@ ORDER BY ?title
     dct:title "ES fondų finansavimas (gavėjas)"@lt, "EU funding (beneficiary)"@en ;
     spin:query :SelectEUFundingAsBeneficiary ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4203,6 +4228,7 @@ ORDER BY DESC(?date)
     dct:title "ES fondų finansavimas (partneris)"@lt, "EU funding (partner)"@en ;
     spin:query :SelectEUFundingAsPartner ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4227,6 +4253,7 @@ ORDER BY DESC(?date)
 :DayEUFunding a ldh:View ;
     dct:title "ES fondų finansavimas"@lt, "EU funding"@en ;
     spin:query :SelectDayEUFunding ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4254,6 +4281,7 @@ ORDER BY ?title
     dct:title "Viešojo sektoriaus sąskaitos (pirkėjas)"@lt, "Public-sector invoices (buyer)"@en ;
     spin:query :SelectSpendingAsBuyer ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4278,6 +4306,7 @@ ORDER BY DESC(?year)
     dct:title "Viešojo sektoriaus sąskaitos (tiekėjas)"@lt, "Public-sector invoices (supplier)"@en ;
     spin:query :SelectSpendingAsSupplier ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4302,6 +4331,7 @@ ORDER BY DESC(?year)
     dct:title "Darbdaviai (Sodra)"@lt, "Employers (Sodra)"@en ;
     spin:query :SelectMonthEmployers ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4333,6 +4363,7 @@ ORDER BY DESC(?insured)
 :LandApplications a ldh:View ;
     dct:title "Prašymai įsigyti žemės ūkio ar miškų ūkio paskirties žemę"@lt, "Applications to acquire agricultural or forest land"@en ;
     spin:query :SelectLandApplications ;
+    ldh:appliesTo rov:RegisteredOrganization ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4358,6 +4389,7 @@ ORDER BY DESC(?date)
 :MunicipalityLandApplications a ldh:View ;
     dct:title "Juridinių asmenų prašymai įsigyti žemės"@lt, "Legal entities' land-acquisition applications"@en ;
     spin:query :SelectMunicipalityLandApplications ;
+    ldh:appliesTo cv:AdminUnit ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4384,6 +4416,7 @@ ORDER BY DESC(?date)
 :DayLandApplications a ldh:View ;
     dct:title "Pateikti prašymai įsigyti žemės"@lt, "Land-acquisition applications submitted"@en ;
     spin:query :SelectDayLandApplications ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4409,6 +4442,7 @@ ORDER BY ?application
 :DayLandDecisions a ldh:View ;
     dct:title "NŽT sprendimai dėl žemės įsigijimo"@lt, "NŽT land-acquisition decisions"@en ;
     spin:query :SelectDayLandDecisions ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 
@@ -4435,6 +4469,7 @@ ORDER BY ?application
     dct:title "Fizinių asmenų prašymai įsigyti žemės"@lt, "Natural persons' land-acquisition applications"@en ;
     spin:query :SelectYearLandTotals ;
     ac:mode ac:TableMode ;
+    ldh:appliesTo dct:PeriodOfTime ;
     ldh:showWhenEmpty false ;
     rdfs:isDefinedBy : .
 

@@ -327,7 +327,7 @@ Duomenų struktūra kuriama dviem lygiais:
   (`app/persons.ttl`) vietoj jo turi savo rodinį su užklausa: Seimo nariai
   rodomi nuotraukų tinkleliu, kurį galima filtruoti ir rikiuoti pagal vardą,
   pavardę, lytį ir iškėlusią partiją. Kartu įdiegiama vardų erdvės ontologija
-  (`app/ns.ttl`) su 1:N rodiniais (`ldh:inverseView`): apskrities puslapis rodo
+  (`app/ns.ttl`) su 1:N rodiniais (`ldh:appliesTo`): apskrities puslapis rodo
   jos savivaldybes, komiteto — dabartinius ir buvusius narius, Seimo —
   padalinius, partijos — jos iškeltus Seimo narius; visi asmenų sąrašai turi tuos
   pačius filtrus ir rikiavimą kaip asmenų konteineris. Reikia šalia
