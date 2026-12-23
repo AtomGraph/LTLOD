@@ -103,17 +103,15 @@ docker run --rm --user root -m "$LOADER_MEM" \
     " || die "loading the new store failed - the live store is untouched"
 log "new store built"
 
-# 4b. count the new store's classes here, beside the live store (LinkedDataHub >= 6.7.0). The stack's
+# 4b. count the new store's classes here, beside the live store (LinkedDataHub >= 6.8.0). The stack's
 # class-stats service counts every store whose files changed before fuseki opens it - ~6 min for this
-# one, all of it downtime at the swap. A store counted here carries its stamp, so the service skips it.
+# one, all of it downtime at the swap. The image's script, given the dataset's folder, writes the count
+# and its stamp beside DB2 (class-stats.ttl, class-stats.stamp), so they travel with the folder at the
+# swap and the service skips the count and only publishes it.
 # Best effort: without the count (an older image, a failure) the service counts at the swap as before
-docker run --rm --user root -m 1536m -v "$PWD/fuseki/end-user.next:/fuseki/databases" \
+docker run --rm --user root -m 1536m -e JAVA_OPTIONS=-Xmx1024m -v "$PWD/fuseki/end-user.next:/fuseki/databases" \
     --entrypoint /bin/sh "$image" -c '
-        [ -f /class-stats.ru ] || exit 0
-        "$JAVA_HOME/bin/java" -Xmx1024m -cp "/fuseki/$FUSEKI_JAR" tdb2.tdbupdate \
-            --loc=/fuseki/databases/DB2 --update=/class-stats.ru || exit 1
-        rm -f /fuseki/databases/DB2/tdb.lock
-        touch /fuseki/databases/class-stats.stamp
+        sh /class-stats.sh /fuseki/databases
     ' && log "new store's classes counted" || log "class count failed - class-stats counts at the swap instead"
 
 # 4c. the new store's search index, beside its DB2, so the swap carries both. tdb2.tdbloader writes past
