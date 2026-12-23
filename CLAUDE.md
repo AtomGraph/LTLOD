@@ -316,17 +316,17 @@ since the rows differ in the image cell.
   votes, person → bills initiated / items spoken on, stage → items, day → items / bills,
   Government / President / EP / municipality → office holders, legal entity → its procurement
   contracts as buyer / as contractor — two views on `epo:playedBy`, the ePO role's agent; VTEK: lobbyist → declarations, person / institution / draft act /
-  area / day → lobbying, legal entity → officials with a declared tie, declaration → ties) are `ldh:inverseView` definitions in `app/ns.ttl`
-  (the LDH namespace ontology, northwind-traders style): `<property>
-  ldh:inverseView <ldh:View>` + `spin:query` → `sp:Select` with `$about`. LDH
-  shows a view on every instance whose `rdf:type` matches the property's declared
-  `rdfs:range` — exact type match, no subsumption, so view targeting relies on
+  area / day → lobbying, legal entity → officials with a declared tie, declaration → ties) are `ldh:View` definitions in `app/ns.ttl`
+  (the LDH namespace ontology, northwind-traders style): `<ldh:View> ldh:appliesTo
+  <class>` + `spin:query` → `sp:Select` with `$about`. LDH
+  shows a view on every instance of a class the view names and of that class's
+  subclasses (`rdfs:subClassOf` in the ontology), so view targeting relies on
   discriminating types in the data (`schema:PoliticalParty` for parties,
   `cv:PublicOrganisation` for the Seimas, `schema:EventSeries` / `schema:Event` for
-  sessions / sittings, which are both `eli-dl:Activity`). Views attach **per
-  property**: every `ldh:inverseView` of a property shows on every type in its
-  `rdfs:range`, so a new link needing its own view needs its own property — never
-  reuse one that already carries a view (`dct:isPartOf` carries `:SubUnits`, hence
+  sessions / sittings, which are both `eli-dl:Activity`). A view names several
+  classes to show on each (`ldh:appliesTo :A, :B`), and a page's views are sorted by
+  `dct:title`. The existing links each have **their own property**, which the view's
+  query joins on (`:SubUnits` joins on `dct:isPartOf`, hence
   session → term is `eli-dl:parliamentary_term`, sitting → session
   `eli-dl:forms_part_of`). Views set `ldh:showWhenEmpty false`, so a view whose query
   finds nothing for a given instance stays hidden. `app/import-ns.sh` (called by `make
@@ -504,9 +504,9 @@ since the rows differ in the image cell.
     the OPTIONALs, in the same guard as the date;
   - **keep the literal** (`eli-dl:activity_date`, `time:inXSDDate`, …): views sort
     and range queries need it;
-  - **make it visible**: add an `ldh:inverseView` on `dct:temporal` in
-    `app/ns.ttl` whose query reaches the entity (through the instant for periods;
-    `ldh:showWhenEmpty false`) and extend `dct:temporal`'s `rdfs:domain`;
+  - **make it visible**: add an `ldh:View` with `ldh:appliesTo dct:PeriodOfTime` in
+    `app/ns.ttl` whose query reaches the entity over `dct:temporal` (through the instant
+    for periods; `ldh:showWhenEmpty false`) and extend `dct:temporal`'s `rdfs:domain`;
   - **validate**: a `dct:temporal` property shape (IRI, path pattern
     `/calendar/[0-9]{4}/[0-9]{2}/[0-9]{2}/#this$`) in the domain's SHACL, then the
     dangling check against calendar.trig's `foaf:primaryTopic`s (must be 0) and a
