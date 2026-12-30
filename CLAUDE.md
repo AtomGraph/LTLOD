@@ -629,7 +629,7 @@ since the rows differ in the image cell.
   one beside each dataset (`fuseki/<dataset>/class-stats.ttl`), published to `./statistics`, which
   the platform reads; `make/update-data.sh` counts a new store before the swap with the same script. The `linkeddatahub`, `sef-compiler`,
   `fuseki` and `class-stats` images are
-  **pinned** (`docker-compose.override.yml`, currently `:6.8.0`), so the deployment moves
+  **pinned** (`docker-compose.override.yml`, currently `:6.9.0`), so the deployment moves
   between LDH releases deliberately, not on every pull. `make sef` compiles against the
   pinned image's `static/` tree, so when bumping the pin, re-run `make sef`, **commit the
   refreshed `files/client.xsl.sef.json`** (it is committed, so `git pull` ships it to prod)
