@@ -5,6 +5,8 @@
 # on $PATH — `make install` in the root Makefile sets this up from ../LinkedDataHub/cli. The public
 # grant is the same `ldh admin make-public` that `make public` runs, so either works against a
 # remote instance; both are idempotent, and PUT replaces each document.
+# ldh verifies the server: against a self-signed instance export LDH_CACERT (ssl/server/server.crt), as
+# `make install` does for the local stack.
 set -euo pipefail
 
 if [ "$#" -ne 3 ] && [ "$#" -ne 4 ]; then
