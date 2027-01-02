@@ -4,6 +4,9 @@
 # LinkedDataHub instance through the ldh CLI. Interactive, with defaults from the local stack
 # (.env, ssl/, secrets/): press Enter to install locally, or give another base URL and owner
 # certificate to install on any LDH instance. Re-running is safe (PUT replaces).
+# ldh verifies the server: against the local stack its self-signed certificate ($(SERVER_CERT)) is
+# named as LDH_CACERT unless one is exported; any other instance needs a certificate the JDK trusts,
+# or its own in LDH_CACERT.
 # Local order: make up -> make install -> make load.
 install:
 	@[ -x "$(LDH)" ] && [ -f "$(LDH_HOME)/cli/target/ldh.jar" ] || \
@@ -34,6 +37,7 @@ install:
 		done; \
 	fi; \
 	export PATH="$$(cd $(LDH_HOME) && pwd)/cli/bin:$$PATH"; \
+	if [ "$$BASE_URL" = "$(BASE_URI)" ] && [ -z "$${LDH_CACERT:-}" ]; then export LDH_CACERT="$(abspath $(SERVER_CERT))"; fi; \
 	if [ -n "$$PROXY_URL" ]; then \
 		./app/install.sh "$$BASE_URL" "$$CERT_PATH" "$$PASSWORD" "$$PROXY_URL"; \
 	else \

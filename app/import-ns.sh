@@ -5,6 +5,8 @@
 # is the end-user namespace), replaces the ontologies/namespace/ document keeping its seeded header,
 # and clears the ontology from server memory. Re-running converges.
 # Requires `ldh` on $PATH — `make install` in the root Makefile sets this up.
+# ldh verifies the server: against a self-signed instance export LDH_CACERT (ssl/server/server.crt), as
+# `make install` does for the local stack.
 set -euo pipefail
 
 if [ "$#" -ne 3 ] && [ "$#" -ne 4 ]; then
